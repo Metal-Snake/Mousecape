@@ -94,6 +94,16 @@ there is no x86_64 build.
       underneath. Say so in Settings, or drop Mousecape's own slider.
 - [ ] **Library search and sorting** for big libraries.
 - [ ] **Hot spot fine-tuning** with the arrow keys in the editor preview.
+- [ ] **Show Hot Spots where it can be found.** The library has it only as the crosshair
+      button in the toolbar (the same setting as the switch in the gallery preview), which
+      is easy to miss. Add it to Settings and as View → Show Hot Spots, so it holds for
+      the library, the preview and anywhere else cursors are shown.
+- [ ] **Show cursors in the library as they are applied.** In left-handed mode most
+      pointers are mirrored; the library shows them unmirrored. A setting (on by default
+      while left-handed mode is on?) shows each cursor's left-handed look: mirrored, own
+      images or unchanged, as the engine would register it. `CapeCursor.leftHanded(inLeftHandedCape:)`
+      already gives that look; the editor's Left-handed preview uses it. The gallery
+      preview should follow the same setting.
 - [ ] **Quick Look preview and thumbnail** for `.cape` files in Finder. These are app
       extensions, which SwiftPM cannot build; it would need an Xcode project or a manual
       `.appex` build.
