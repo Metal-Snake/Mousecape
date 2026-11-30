@@ -104,7 +104,8 @@ public struct XcursorTheme: CursorThemeConvertible {
         return false
     }
 
-    /// `Name=` in the `[Icon Theme]` section.
+    /// `Name=` in the `[Icon Theme]` section, without the quotes some themes put around it
+    /// (Simp1e: `Name="Simp1e-Adw-Dark"`).
     static func themeName(in indexTheme: URL) -> String? {
         guard let text = try? String(contentsOf: indexTheme, encoding: .utf8) else { return nil }
         var inIconTheme = false
@@ -113,7 +114,10 @@ public struct XcursorTheme: CursorThemeConvertible {
             if line.hasPrefix("[") {
                 inIconTheme = line == "[Icon Theme]"
             } else if inIconTheme, line.hasPrefix("Name=") {
-                let value = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+                var value = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+                if value.count >= 2, let first = value.first, first == value.last, first == "\"" || first == "'" {
+                    value = String(value.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+                }
                 if !value.isEmpty { return value }
             }
         }

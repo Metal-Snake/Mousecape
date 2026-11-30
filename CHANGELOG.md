@@ -9,8 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- When the versions of a theme differ only in colour or shape, Which Version no longer
+  says they look the same to Mousecape, but asks to compare the cursors shown.
 - Which Version and Update can be resized too, like the other sheets, and remember
   their size.
+
+### Fixed
+
+- The gallery shows all files of a theme, not only the first 20 (Simp1e Cursors has 49).
+- An archive gives up to 64 versions instead of 16 (Simp1e-All holds about 48).
+- Theme names written in quotes in `index.theme` (as in Simp1e) no longer keep the quotes.
 
 ## [3.7.0] - 2026-11-28
 

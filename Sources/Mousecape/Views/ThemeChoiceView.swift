@@ -99,7 +99,9 @@ struct ThemeChoiceView: View {
         let count = choice.options.count
         let several = String(localized: "Tick more than one to install them side by side.")
         guard !parts.isEmpty else {
-            return String(localized: "It comes in \(count) versions that look the same to Mousecape; they may differ only in what macOS has no place for.") + " " + several
+            // Mousecape compares counts, sizes, sharpness and animation, not colour or shape:
+            // the samples show those.
+            return String(localized: "It comes in \(count) versions with the same number of cursors, size and sharpness. Compare them by the cursors shown at their real size.") + " " + several
         }
         let list = parts.formatted(.list(type: .and))
         return String(localized: "It comes in \(count) versions. They differ in \(list): what differs is in bold, and the cursors are shown at their real size.") + " " + several

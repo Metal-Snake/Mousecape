@@ -113,6 +113,13 @@ private func centreColour(_ png: Data, frameHeight: Int) throws -> [UInt8] {
         return theme
     }
 
+    /// Some themes quote the name in `index.theme` (Simp1e: `Name="Simp1e-Adw-Dark"`).
+    @Test(arguments: [("\"Simp1e-Adw-Dark\"", "Simp1e-Adw-Dark"), ("'Quoted'", "Quoted"),
+                      ("Plain \"inner\" quotes", "Plain \"inner\" quotes"), ("\"", "\"")])
+    func dropsQuotesAroundTheName(written: String, expected: String) throws {
+        #expect(try XcursorTheme.load(folder: makeTheme(files: ["left_ptr"], name: written)).name == expected)
+    }
+
     @Test func loadsThemeWithLinks() throws {
         let theme = try XcursorTheme.load(folder: makeTheme(files: ["left_ptr", "xterm"], links: ["default": "left_ptr"]))
         #expect(theme.name == "Test Theme")

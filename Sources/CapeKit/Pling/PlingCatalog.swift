@@ -13,6 +13,9 @@ public enum PlingCatalog {
     static let apiBase = "https://api.pling.com/ocs/v1/content/data"
     /// Themes per page. The API returns at least 10.
     public static let pageSize = 40
+    /// The most files read from one theme. Themes with dozens exist (Simp1e Cursors has
+    /// 49, one per colour scheme); the bound keeps a crafted entry from listing thousands.
+    static let maximumFiles = 100
 
     public enum Sort: String, CaseIterable, Identifiable, Sendable {
         case popular = "down"
@@ -197,7 +200,7 @@ public struct PlingTheme: Identifiable, Hashable, Sendable {
         created = PlingCatalog.string(entry["created"]).flatMap { try? Date($0, strategy: .iso8601) }
         changed = PlingCatalog.string(entry["changed"]).flatMap { try? Date($0, strategy: .iso8601) }
         isExcludedFromApps = (PlingCatalog.integer(entry["ghns_excluded"]) ?? 0) != 0
-        files = (1...20).compactMap { number in
+        files = (1...PlingCatalog.maximumFiles).compactMap { number in
             guard let url = PlingCatalog.secureURL(entry["downloadlink\(number)"]) else { return nil }
             let name = File.safeName(PlingCatalog.string(entry["downloadname\(number)"]) ?? url.lastPathComponent)
             let kilobytes = PlingCatalog.integer(entry["downloadsize\(number)"])

@@ -44,9 +44,10 @@ enum ThemeImport {
         var variant: String?
     }
 
-    /// No real theme pack holds more versions than this; it keeps a crafted archive from
-    /// making the importer convert thousands.
-    static let maximumThemes = 16
+    /// Real theme packs hold up to a few dozen versions (Simp1e-All has one per colour
+    /// scheme, about 48); the bound keeps a crafted archive from making the importer
+    /// convert thousands.
+    static let maximumThemes = 64
 
     /// Calls `body` with the theme for a folder, `.inf` or archive: the first one, when
     /// there are several.

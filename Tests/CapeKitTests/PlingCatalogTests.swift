@@ -52,6 +52,19 @@ private var fullEntry: [String: Any] { [
     #expect(theme.files[1].md5 == nil)
 }
 
+/// Files are numbered past 20 in big themes (Simp1e Cursors has 49); all are read, up to
+/// the bound.
+@Test func readsManyFiles() throws {
+    var entry = fullEntry
+    for number in 4...(PlingCatalog.maximumFiles + 5) {
+        entry["downloadname\(number)"] = "theme-\(number).tar.xz"
+        entry["downloadlink\(number)"] = "https://files.pling.com/dl/\(number)/theme-\(number).tar.xz"
+    }
+    let theme = try #require(try PlingCatalog.page(from: answer([entry])).themes.first)
+    #expect(theme.files.count == PlingCatalog.maximumFiles - 1)     // file 3 is plain HTTP
+    #expect(theme.files.last?.id == PlingCatalog.maximumFiles)
+}
+
 /// Themes the catalogue keeps out of apps aren't offered; entries without an id or a name
 /// are skipped.
 @Test func leavesOutExcludedAndBrokenThemes() throws {

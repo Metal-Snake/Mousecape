@@ -188,6 +188,8 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- Simp1e Cursors (49 files): Install offers 96 versions (48 files, and 48 again from
+  Simp1e-All), named without quotes, with the text to compare the cursors shown.
 - Which Version (Bibata Extra, 16 versions) grows with the sheet and shrinks to 660×420.
 - The editor reopens at its last size (1020×669) without a visible resize: every resize
   happens while the sheet window is still hidden.

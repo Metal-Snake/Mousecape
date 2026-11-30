@@ -23,14 +23,6 @@ a real Mac.
       out; set the key from the images when converting; and drop the editor's "Includes
       HiDPI images" switch, or make it show the fact rather than set it.
 
-- [ ] **The gallery shows at most 20 files of a theme.** `PlingTheme.init(entry:)` reads
-      `downloadlink1` to `downloadlink20` only; Simp1e Cursors (pling.com 1932768) has 49,
-      so its details stop at Simp1e-Gruvbox-Dark-Left. Read them until the numbers run
-      out, with a high bound against a hostile catalogue. Then check what Install on the
-      card does with so many: it downloads every installable file and asks which version,
-      here about 49 files and more versions than the choice sheet is made for. Perhaps
-      Install should open the details when a theme has many files.
-
 - [ ] **Custom cursors fall back to the system's on a MacBook Neo** (`Mac17,5`, macOS 26),
       reported to MaCursor (issue #30, fixed by PR #47). The custom cursor shows only near
       the screen edges, during screen recording, or at a large pointer size. MaCursor's
@@ -90,6 +82,12 @@ there is no x86_64 build.
 - [ ] **Gallery follow-ups.** More sources than pling.com. Mark themes imported by hand
   too (only gallery installs are known now; names alone are too vague, as with Bibata's
   20 variants).
+- [ ] **Duplicate versions in the version choice.** Simp1e Cursors (pling.com 1932768)
+      has one file per colour scheme and Simp1e-All.tar.xz with all of them again, so
+      Install offers 96 versions, each twice. Leave out a version whose cursors are the
+      same as another's (compare the images, not the names). The suggestion also picks
+      Simp1e-Adw-Dark-Left, a theme drawn for the left hand: prefer one that isn't
+      (`Cape.isDrawnLeftHanded`) unless left-handed mode is on.
 - [ ] **More by this author in the gallery.** "by Kaiz" in a theme's details becomes a
       link, and a card's context menu gets "More by Kaiz": the gallery then shows only
       that author's themes, with the name and an x to clear it at the top; order and
