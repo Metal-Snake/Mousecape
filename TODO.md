@@ -14,6 +14,15 @@ a real Mac.
     when the folder changed, but a big library still stalls. Load the metadata first and
     the images on demand.
 
+- [ ] **"HiDPI" doesn't say whether a cape has sharp images.** It is only the cape's
+      `HiDPI` key: every converted theme gets it (`Cape.converted`), as do new capes and
+      `mousecloak --create` by default, and the engine never reads it. So an old theme
+      with only small images shows as HiDPI in the library and the gallery preview
+      (seen with pling.com theme 999224). Show "HiDPI" only when the arrow (or the first
+      cursor) has images at 2x or more, as `CapeSummary.sharpestScale` already works
+      out; set the key from the images when converting; and drop the editor's "Includes
+      HiDPI images" switch, or make it show the fact rather than set it.
+
 - [ ] **Custom cursors fall back to the system's on a MacBook Neo** (`Mac17,5`, macOS 26),
       reported to MaCursor (issue #30, fixed by PR #47). The custom cursor shows only near
       the screen edges, during screen recording, or at a large pointer size. MaCursor's
@@ -23,6 +32,10 @@ a real Mac.
       still does it. GPL-3.0, so only the idea. Our padding would go in the engine at
       apply time, not into the cape.
 
+- [ ] **Incompatible Cursor formats** check why cursors like https://www.opendesktop.org/p/999810 and https://www.opendesktop.org/p/999267 don't work and if a new importer can be written.
+
+- [ ] **After Deleting a Cape the top one is selected instead of the next one** 
+
 ## Build and release
 
 Apple silicon only, on purpose. Apple's support for Intel Macs ends soon, and fewer of
@@ -31,22 +44,10 @@ there is no x86_64 build.
 
 - [ ] **CI.** A GitHub Actions workflow running `swift test` and `Scripts/build-app.sh` on
       a macOS runner.
-- [ ] **Notarization** needs a paid Developer ID. Until then, users run `xattr -cr` after
-      downloading (README, release notes).
-- [ ] **Updates.** Only through Homebrew (`brew upgrade --cask mousecape`, from the tap
-      Metal-Snake/homebrew-tap, which `Scripts/release.sh` updates). The original's
-      Sparkle setup was dropped: it was an old submodule that needs Xcode to build, and
-      its feed pointed to the original's appcast, so it would have offered the original's
-      Intel-only builds. Options for the app itself, from least to most work:
-      1. An opt-in check of the GitHub releases API that only links to the release page.
-      2. Sparkle 2 as a Swift package, embedded by `build-app.sh`, with our own EdDSA key
-         and an appcast published with each release. Check first how Sparkle treats an
-         ad-hoc signed app, whose code signature changes with every build. Cursie's
-         `scripts/build-notarized-release.sh` shows how to embed and sign Sparkle's
-         framework, XPC services and updater in a SwiftPM build (with a Developer ID).
 
 ## Features and ideas
 
+- [ ] **Changes in History should compare to the previous one** 
 - [ ] **Localization**, String catalogs (`.xcstrings`) need
       `xcstringstool`, which the Command Line Tools don't include. Use plain
       `Localizable.strings` with SwiftPM resources instead, or compile the catalog on CI.
@@ -73,8 +74,6 @@ there is no x86_64 build.
       gap pattern of the kept frames; open it straight from the library's problem banner.
 - [ ] **Set the left-handed mode for several cursors at once.** Kiriko needs it for about
       ten.
-- [ ] **Generate missing scales**, e.g. 1x from 2x, with a clear warning that resampled
-      images look worse.
 - [ ] **Discover cursor variants instead of listing them.** `CGSCursorNameForSystemCursor`
       returns the window server's own cursor names (learnt from Cursie). Up to macOS
       27.0.1 that is exactly the set the fork handles today
