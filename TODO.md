@@ -23,6 +23,14 @@ a real Mac.
       out; set the key from the images when converting; and drop the editor's "Includes
       HiDPI images" switch, or make it show the fact rather than set it.
 
+- [ ] **The gallery shows at most 20 files of a theme.** `PlingTheme.init(entry:)` reads
+      `downloadlink1` to `downloadlink20` only; Simp1e Cursors (pling.com 1932768) has 49,
+      so its details stop at Simp1e-Gruvbox-Dark-Left. Read them until the numbers run
+      out, with a high bound against a hostile catalogue. Then check what Install on the
+      card does with so many: it downloads every installable file and asks which version,
+      here about 49 files and more versions than the choice sheet is made for. Perhaps
+      Install should open the details when a theme has many files.
+
 - [ ] **Custom cursors fall back to the system's on a MacBook Neo** (`Mac17,5`, macOS 26),
       reported to MaCursor (issue #30, fixed by PR #47). The custom cursor shows only near
       the screen edges, during screen recording, or at a large pointer size. MaCursor's
@@ -82,6 +90,13 @@ there is no x86_64 build.
 - [ ] **Gallery follow-ups.** More sources than pling.com. Mark themes imported by hand
   too (only gallery installs are known now; names alone are too vague, as with Bibata's
   20 variants).
+- [ ] **More by this author in the gallery.** "by Kaiz" in a theme's details becomes a
+      link, and a card's context menu gets "More by Kaiz": the gallery then shows only
+      that author's themes, with the name and an x to clear it at the top; order and
+      search still apply. pling.com's API filters exactly with `user=<personid>` (checked:
+      `user=Kaiz` gives his 42 themes, `search=Kaiz` 43, one of them by someone else).
+      Under Installed, the search should match the author too: it compares only the name
+      now (`CursorGallery.loadInstalled`), so "corvian" finds nothing there.
 - [ ] **Menu bar extra** for switching capes quickly.
 - [ ] **A cape for light mode and one for dark mode**, switched by the agent when the system
       appearance changes (`AppleInterfaceThemeChangedNotification`). Idea from
