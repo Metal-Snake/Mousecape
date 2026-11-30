@@ -592,7 +592,8 @@ private struct UpdateView: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 640, idealWidth: 720, minHeight: 440, idealHeight: 540)
+        .frame(minWidth: 640, idealWidth: 720, maxWidth: .infinity, minHeight: 440, idealHeight: 540, maxHeight: .infinity)
+        .resizableSheet(minWidth: 640, minHeight: 440, sizeKey: "update")
         .dismissesOnOutsideClick()
         .task {
             do {

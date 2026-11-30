@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Which Version and Update can be resized too, like the other sheets, and remember
+  their size.
+
 ## [3.7.0] - 2026-11-28
 
 ### Added

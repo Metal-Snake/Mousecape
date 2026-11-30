@@ -118,6 +118,10 @@ Capes, themes and archives are untrusted input (see "Hardening" in CHANGES.md):
   explaining *why*. Use short, plain English sentences, the same in docs and commit
   messages.
 - Wrap user-facing strings in `String(localized:)`.
+- Every sheet can be resized: give its frame `maxWidth`/`maxHeight: .infinity` and add
+  `.resizableSheet(minWidth:minHeight:sizeKey:)` with its own key. SwiftUI has no setting
+  for all sheets, and the minimum and the remembered size belong to each sheet. Add
+  `.dismissesOnOutsideClick()` too where closing loses nothing.
 - Apps and models are `@MainActor @Observable`. CapeKit types are value types and
   `Sendable`.
 - Use Swift Testing (`@Test`, `#expect`, parameterized `arguments:`). Put shared file
