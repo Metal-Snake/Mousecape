@@ -93,6 +93,20 @@ there is no x86_64 build.
       ([NOTES.md](NOTES.md#system-cursor-names)). When a future macOS adds more, use this
       list for backup, reset and syncing instead of the fixed one.
 - [ ] **Gallery follow-ups.** More sources than pling.com. 
+- [ ] **Comments and reviews in the gallery.** The API gives them without logging in:
+      `GET https://api.pling.com/ocs/v1/comments/data/1/<theme id>/0?format=json`
+      (`&page=`, `&pagesize=`; type 1 is the only one it supports). Each comment has
+      `id`, `user`, `date`, `subject`, `text`, `childcount` and `score`: a review is a
+      comment with a score (100, 90, … for 10, 9, …; the subject is "Awesome",
+      "Excellent" …), a plain comment has `score: null`, and replies come nested under
+      `children.comment`. WhiteSur (1411743) returns 21 top-level comments with replies
+      (the theme's `comments` field, 28, counts the replies too); Frieren (2355662)
+      answers "comment not found" although its field says 9, perhaps the same reason
+      its page is a 404. Show them in a theme's details, reviews with their stars first;
+      texts are untrusted (plain text only, cleaned like descriptions). Not available:
+      fans (the content's `fans` field is empty, `fan/data` and `fan/status` are
+      "unknown request") and the number of ratings (only the average `score`, which the
+      cards already show).
 - [ ] **Duplicate versions in the version choice.** Simp1e Cursors (pling.com 1932768)
       has one file per colour scheme and Simp1e-All.tar.xz with all of them again, so
       Install offers 96 versions, each twice. Leave out a version whose cursors are the
