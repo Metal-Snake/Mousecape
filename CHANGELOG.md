@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-01
+
 ### Added
 
 - Windows packs without an `install.inf` whose files are named in Korean, Japanese,
@@ -35,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   default), so each save shows what it changed. Any other state can still be picked.
 - When the versions of a theme differ only in colour or shape, Which Version no longer
   says they look the same to Mousecape, but asks to compare the cursors shown.
-- Which Version and Update can be resized too, like the other sheets, and remember
+- "Which Version" and "Update" sheets can be resized too, like the other sheets, and remember
   their size.
 
 ### Fixed
@@ -48,14 +50,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cape's HiDPI key from the images, and the editor shows it as a fact instead of a
   switch that changed nothing. `mousecloak --create` also takes it from the images,
   unless `--hidpi` or `--no-hidpi` says otherwise.
-- Installing Geared from the gallery downloaded its files and then never finished, while
+- Installing "Geared" from the gallery downloaded its files and then never finished, while
   the app's memory ran full: a frame that is held for 23 days, as some themes do to play
   once and stop, was expanded into billions of frames. Such a frame now lasts 2 seconds,
   so the animation pauses before it starts again.
 - When opendesktop.org answers that it gets too many requests (error 429), Mousecape
   waits and asks again up to three times, and otherwise says so in words.
-- The gallery shows all files of a theme, not only the first 20 (Simp1e Cursors has 49).
-- An archive shows up to 64 versions instead of 16 (Simp1e-All holds about 48).
+- The gallery shows all files of a theme, not only the first 20 ("Simp1e Cursors" has 49).
+- An archive shows up to 64 versions instead of 16 ("Simp1e-All" holds about 48).
 - A search typed right after opening the gallery, while the first page was still
   loading, could show "No Results" for a search that has some.
 - Theme names written in quotes in `index.theme` (as in Simp1e) no longer keep the quotes.
@@ -348,7 +350,8 @@ difference from the original in detail.
   folder are refused, image sizes and animation lengths are checked before decoding, and
   links in themes that point outside the theme are ignored.
 
-[unreleased]: https://github.com/Metal-Snake/Mousecape/compare/v3.7.0...HEAD
+[unreleased]: https://github.com/Metal-Snake/Mousecape/compare/v3.8.0...HEAD
+[3.8.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.4.0...v3.5.0
