@@ -288,6 +288,48 @@ person      = "Person.cur"
     #expect(WindowsCursorRole.guess(fromFileName: "readme.cur") == nil)
 }
 
+/// Packs from other countries name their files after Windows' own words for the roles.
+@Test(arguments: [
+    // Korean
+    ("일반 선택.ani", WindowsCursorRole.arrow), ("도움말 선택.cur", .help), ("백그라운드 작업.ani", .appStarting),
+    ("사용 중.ani", .wait), ("정밀도 선택.cur", .crosshair), ("텍스트 선택.cur", .iBeam), ("필기.cur", .nwPen),
+    ("사용할 수 없음.cur", .no), ("수직 크기 조정.cur", .sizeNS), ("수평 크기 조정.cur", .sizeWE),
+    ("대각선 방향 크기 조정 1.cur", .sizeNWSE), ("대각선 방향 크기 조정 2.cur", .sizeNESW), ("이동.cur", .sizeAll),
+    ("대체 선택.cur", .upArrow), ("연결 선택.cur", .hand), ("위치 선택.cur", .pin), ("사람 선택.cur", .person),
+    // Japanese
+    ("通常の選択.cur", .arrow), ("ヘルプの選択.cur", .help), ("バックグラウンドで作業中.ani", .appStarting),
+    ("待ち状態.ani", .wait), ("領域選択.cur", .crosshair), ("テキスト選択.cur", .iBeam), ("手書き.cur", .nwPen),
+    ("利用不可.cur", .no), ("上下に拡大縮小.cur", .sizeNS), ("左右に拡大縮小.cur", .sizeWE),
+    ("斜めに拡大縮小1.cur", .sizeNWSE), ("斜めに拡大縮小2.cur", .sizeNESW), ("移動.cur", .sizeAll), ("リンクの選択.cur", .hand),
+    // Chinese, simplified and traditional
+    ("正常选择.cur", .arrow), ("帮助选择.cur", .help), ("后台运行.ani", .appStarting), ("忙.ani", .wait),
+    ("精确选择.cur", .crosshair), ("文本选择.cur", .iBeam), ("手写.cur", .nwPen), ("不可用.cur", .no),
+    ("垂直调整大小.cur", .sizeNS), ("水平调整大小.cur", .sizeWE), ("沿对角线调整大小1.cur", .sizeNWSE),
+    ("沿对角线调整大小2.cur", .sizeNESW), ("移动.cur", .sizeAll), ("候选.cur", .upArrow), ("链接选择.cur", .hand),
+    ("一般選取.cur", .arrow), ("忙碌.ani", .wait), ("文字選取.cur", .iBeam), ("無法使用.cur", .no), ("連結選取.cur", .hand),
+    // German and Russian
+    ("Normale Auswahl.cur", .arrow), ("Hilfeauswahl.cur", .help), ("Im Hintergrund aktiv.ani", .appStarting),
+    ("Beschäftigt.ani", .wait), ("Handschrift.cur", .nwPen), ("Nicht verfügbar.cur", .no),
+    ("Diagonale Größenänderung 2.cur", .sizeNESW), ("Verschieben.cur", .sizeAll), ("Standortauswahl.cur", .pin),
+    ("Основной режим.cur", .arrow), ("Занят.ani", .wait), ("Графическое выделение.cur", .crosshair),
+    ("Выделение текста.cur", .iBeam), ("Недоступно.cur", .no), ("Диагональное изменение размеров 1.cur", .sizeNWSE),
+    ("Перемещение.cur", .sizeAll), ("Выбор ссылки.cur", .hand),
+])
+func guessesRolesFromLocalisedNames(name: String, role: WindowsCursorRole) {
+    #expect(WindowsCursorRole.guess(fromFileName: name) == role)
+}
+
+/// File names from archives often come decomposed (Hangul as single letters).
+@Test func guessesFromDecomposedNames() {
+    let decomposed = "일반 선택.ani".decomposedStringWithCanonicalMapping
+    #expect(decomposed.unicodeScalars.count > "일반 선택.ani".precomposedStringWithCanonicalMapping.unicodeScalars.count)
+    #expect(WindowsCursorRole.guess(fromFileName: decomposed) == .arrow)
+    #expect(WindowsCursorRole.guess(fromFileName: "Beschäftigt.ani".decomposedStringWithCanonicalMapping) == .wait)
+    // English diagonals still work with and without a space.
+    #expect(WindowsCursorRole.guess(fromFileName: "Diagonal Resize 2.cur") == .sizeNESW)
+    #expect(WindowsCursorRole.guess(fromFileName: "Diagonal1.cur") == .sizeNWSE)
+}
+
 @Test func buildsCapeFromThemeFolder() throws {
     let folder = FileManager.default.temporaryDirectory.appending(path: "WindowsTheme-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -318,4 +360,17 @@ person      = "Person.cur"
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }
     #expect(throws: WindowsCursorError.noCursorsFound) { try WindowsCursorTheme.load(folder: folder) }
+}
+
+/// A Korean pack without install.inf, its names decomposed as archives often leave them.
+@Test func loadsALocalisedPackWithoutInf() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "KoreanTheme-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    for name in ["일반 선택.cur", "텍스트 선택.cur", "연결 선택.cur"] {
+        try solidCur(size: 32, rgba: [0, 0, 0, 255])
+            .write(to: folder.appending(path: name.decomposedStringWithCanonicalMapping))
+    }
+    let theme = try WindowsCursorTheme.load(folder: folder)
+    #expect(Set(theme.files.keys) == [.arrow, .iBeam, .hand])
 }

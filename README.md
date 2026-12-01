@@ -83,7 +83,9 @@ Double-click a file, drop it on the window or use **File → Import…** (⌘O).
 reads:
 
 - **Capes** (`.cape`), from this fork or the original app
-- **Windows cursor themes**: a theme folder, its `install.inf`, or `.cur`/`.ani` files
+- **Windows cursor themes**: a theme folder, its `install.inf`, or `.cur`/`.ani` files.
+  Without an `install.inf`, the file names say which cursor is which, in English, Korean,
+  Japanese, Chinese, German or Russian.
 - **Linux cursor themes** (Xcursor, as used by GNOME, KDE and others): a theme folder or
   Xcursor files
 - **MaCursor themes** (`.cursor`)

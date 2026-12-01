@@ -70,9 +70,6 @@ there is no x86_64 build.
       cape out of the window to share it.
 - [ ] **Easier animated cursors.** Build the sprite sheet from several single-frame images
       or a GIF, so nobody has to stack frames by hand.
-- [ ] **Localised file names in Windows packs.** Without an `install.inf`, roles are
-      guessed from English file names only. Packs from Korea, Japan or China often use
-      names like `일반선택.ani` (Normal Select). Add keywords in more languages.
 - [ ] **Theme import follow-ups.**
       - Windows packs with colour variants in one folder (`normal-select_black.cur`,
         `…_white.cur`): the first by name wins. Detect the variants and ask.

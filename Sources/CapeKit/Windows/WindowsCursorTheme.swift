@@ -74,35 +74,50 @@ public enum WindowsCursorRole: String, CaseIterable, Sendable {
     }
 
     /// A guess from a file name, for themes without a usable `install.inf`. More specific
-    /// words come first ("handwriting" before "hand").
+    /// words come first ("handwriting" before "hand"). Besides English, the words Windows
+    /// itself uses for the roles in Korean, Japanese, Chinese (simplified and traditional),
+    /// German and Russian, which packs from there often name their files after
+    /// (`일반 선택.ani` is Normal Select).
     public static func guess(fromFileName name: String) -> WindowsCursorRole? {
-        let lower = (name as NSString).deletingPathExtension.lowercased()
+        // Names from archives often come decomposed (Hangul as single letters, ü as u and
+        // a dot); the words below are composed.
+        let lower = (name as NSString).deletingPathExtension.precomposedStringWithCanonicalMapping.lowercased()
+        // The two diagonals differ only by their number ("대각선 방향 크기 조정 2").
+        if diagonalWords.contains(where: { lower.contains($0) }) {
+            return lower.contains("2") ? .sizeNESW : .sizeNWSE
+        }
         let rules: [(WindowsCursorRole, [String])] = [
-            (.nwPen, ["handwriting", "nwpen", "pen"]),
-            (.appStarting, ["working", "appstarting", "background", "work"]),
+            (.nwPen, ["handwriting", "nwpen", "pen", "handschrift", "рукопис", "필기", "手書き", "手写", "手寫"]),
+            (.appStarting, ["working", "appstarting", "background", "work", "hintergrund", "фонов",
+                            "백그라운드", "バックグラウンド", "后台", "背景"]),
             (.sizeNWSE, ["diagonal1", "dgn1", "nwse", "diag1"]),
             (.sizeNESW, ["diagonal2", "dgn2", "nesw", "diag2"]),
-            (.sizeNS, ["vertical", "vert", "sizens"]),
-            (.sizeWE, ["horizontal", "horz", "sizewe"]),
-            (.sizeAll, ["move", "sizeall"]),
-            (.upArrow, ["alternate", "uparrow"]),
-            (.crosshair, ["precision", "crosshair", "cross"]),
-            (.iBeam, ["text", "ibeam", "beam"]),
-            (.no, ["unavailable", "forbidden", "no"]),
-            (.help, ["help"]),
-            (.wait, ["busy", "wait"]),
-            (.hand, ["link", "hand"]),
-            (.pin, ["location", "pin"]),
-            (.person, ["person"]),
-            (.arrow, ["normal", "pointer", "arrow", "default"]),
+            (.sizeNS, ["vertical", "vert", "sizens", "вертикал", "수직", "上下", "垂直"]),
+            (.sizeWE, ["horizontal", "horz", "sizewe", "горизонтал", "수평", "左右", "水平"]),
+            (.sizeAll, ["move", "sizeall", "verschieben", "перемещ", "이동", "移動", "移动"]),
+            (.upArrow, ["alternate", "uparrow", "alternativ", "альтернатив", "대체", "代替", "候选", "替代"]),
+            (.crosshair, ["precision", "crosshair", "cross", "präzision", "графическ", "정밀", "領域", "精确", "精確"]),
+            (.iBeam, ["text", "ibeam", "beam", "текст", "텍스트", "テキスト", "文本", "文字"]),
+            (.no, ["unavailable", "forbidden", "no", "verfügbar", "недоступ", "사용할 수 없음", "사용불가",
+                   "利用不可", "不可用", "無法使用"]),
+            (.help, ["help", "hilfe", "справк", "도움말", "ヘルプ", "帮助", "說明"]),
+            (.wait, ["busy", "wait", "beschäftigt", "занят", "사용 중", "사용중", "待ち", "忙"]),
+            (.hand, ["link", "hand", "ссылк", "연결", "リンク", "链接", "連結"]),
+            (.pin, ["location", "pin", "standort", "위치", "場所", "位置"]),
+            (.person, ["person", "사람", "个人", "人員"]),
+            (.arrow, ["normal", "pointer", "arrow", "default", "основн", "일반", "通常", "正常", "一般"]),
         ]
-        // Short words only as a word of their own ("no" must not match "normal").
+        // Short Latin words only as a word of their own ("no" must not match "normal").
+        // Words in other scripts count anywhere: CJK names have no spaces between words.
         let tokens = Set(lower.split { !$0.isLetter && !$0.isNumber }.map(String.init))
         func matches(_ word: String) -> Bool {
-            word.count >= 4 ? lower.contains(word) : tokens.contains(word)
+            word.count >= 4 || !word.allSatisfy(\.isASCII) ? lower.contains(word) : tokens.contains(word)
         }
         return rules.first { _, words in words.contains(where: matches) }?.0
     }
+
+    /// "Diagonal" in the languages above, for the two diagonal resize roles.
+    static let diagonalWords = ["diagonal ", "diagonale", "диагонал", "대각선", "斜め", "对角线", "對角線"]
 }
 
 /// A Windows cursor theme: a folder of `.cur`/`.ani` files, usually with an `install.inf`.

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Windows packs without an `install.inf` whose files are named in Korean, Japanese,
+  Chinese, German or Russian (`일반 선택.ani` for Normal Select) import with the right
+  roles: Mousecape knows Windows' own words for them in these languages, also when the
+  names come decomposed from an archive.
 - A theme's details offer **Choose Versions…**, to install several of its versions side
   by side, and **Preview All…**, when it has more than one file.
 - In left-handed mode, the library and the gallery preview show the cursors as macOS
