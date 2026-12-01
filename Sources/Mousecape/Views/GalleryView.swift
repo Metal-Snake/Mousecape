@@ -41,7 +41,7 @@ struct GalleryView: View {
                     Text("Installed").tag(CursorGallery.Scope.installed)
                 }
                 .pickerStyle(.segmented)
-                .help("All themes on pling.com, or those installed from here, to look for updates")
+                .help("All themes on opendesktop.org, or those installed from here, to look for updates")
             }
             ToolbarItem {
                 Picker("Order", selection: $gallery.sort) {
@@ -89,7 +89,7 @@ struct GalleryView: View {
         if gallery.themes.isEmpty && !gallery.isLoading {
             if let message = gallery.errorMessage {
                 ContentUnavailableView {
-                    Label("pling.com can't be reached", systemImage: "wifi.exclamationmark")
+                    Label("opendesktop.org can't be reached", systemImage: "wifi.exclamationmark")
                 } description: {
                     Text(message)
                 } actions: {
@@ -143,7 +143,7 @@ struct GalleryView: View {
                                     Button("Show in Library") { show(cape) }
                                 }
                                 if let page = theme.detailPage {
-                                    Link("Open on pling.com", destination: page)
+                                    Link("Open on opendesktop.org", destination: page)
                                 }
                             }
                     }
@@ -185,7 +185,7 @@ struct GalleryView: View {
 
     private var footer: some View {
         HStack {
-            Text("Themes from pling.com, also known as gnome-look.org. They are made by others: check each theme's licence before you share or change it.")
+            Text("Themes from opendesktop.org, also known as gnome-look.org. They are made by others: check each theme's licence before you share or change it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
@@ -269,7 +269,7 @@ private struct ThemeCard: View {
                     if let installedCape {
                         InstalledBadge(hasUpdate: hasUpdate)
                             .padding(6)
-                            .help(hasUpdate ? "A newer version is on pling.com; double-click to see what it changes"
+                            .help(hasUpdate ? "A newer version is on opendesktop.org; double-click to see what it changes"
                                             : "In your library as “\(installedCape.name)”")
                     }
                 }
@@ -301,13 +301,13 @@ private struct ThemeCard: View {
         switch sort {
         case .newest where theme.created != nil:
             Label(theme.created!.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
-                .help("Added to pling.com")
+                .help("Added to opendesktop.org")
         case .updated where theme.changed != nil:
             Label(theme.changed!.formatted(date: .abbreviated, time: .omitted), systemImage: "clock.arrow.circlepath")
-                .help("Last changed on pling.com")
+                .help("Last changed on opendesktop.org")
         case .rating:
             Label(theme.rating.formatted(.number.precision(.fractionLength(1))), systemImage: "star")
-                .help("Rating on pling.com, out of 10")
+                .help("Rating on opendesktop.org, out of 10")
         default:
             Label("\(theme.downloads.formatted(.number.notation(.compactName)))", systemImage: "arrow.down.circle")
                 .help("Downloads")
@@ -410,7 +410,7 @@ private struct ThemeDetailView: View {
             Divider()
             HStack {
                 if let page = theme.detailPage {
-                    Link("Open on pling.com", destination: page)
+                    Link("Open on opendesktop.org", destination: page)
                 }
                 Spacer()
                 Button("Close") { dismiss() }
@@ -576,7 +576,7 @@ private struct UpdateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Update “\(request.theme.name)”")
                     .font(.title2.weight(.semibold))
-                Text("The new file on pling.com is \(request.file.name). Updating replaces the cursors of “\(prepared?.installed.name ?? request.theme.name)”, your own changes to them too. The current state stays in the cape's history, so History → Restore takes the update back.")
+                Text("The new file on opendesktop.org is \(request.file.name). Updating replaces the cursors of “\(prepared?.installed.name ?? request.theme.name)”, your own changes to them too. The current state stays in the cape's history, so History → Restore takes the update back.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

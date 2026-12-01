@@ -56,11 +56,11 @@ struct CapeDetailView: View {
                     if let source = cape.source {
                         Text("·")
                         if let page = source.page {
-                            Link("From \(source.site)", destination: page)
+                            Link("From \(source.siteName)", destination: page)
                                 .foregroundStyle(.tint)
                                 .help(page.absoluteString)
                         } else {
-                            Text("From \(source.site)")
+                            Text("From \(source.siteName)")
                         }
                     }
                 }

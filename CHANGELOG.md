@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The gallery names its catalogue opendesktop.org instead of pling.com: pling.com sends
+  every visitor there, so that is the name people know. Links to a theme's page go to
+  opendesktop.org directly, also in capes installed before.
 - Settings say that Cursor size is the same setting as Pointer size in System Settings →
   Accessibility → Display.
 - History compares the selected state with the one before it (**Previous**, the new

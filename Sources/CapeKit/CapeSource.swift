@@ -20,7 +20,15 @@ public struct CapeSource: Equatable, Sendable {
     /// version): the theme's folder in the archive. An update takes the same one again.
     public var variant: String?
 
+    /// The stored name of the catalogue. It stays "pling.com", which identifies the themes
+    /// installed from it; users see the catalogue as opendesktop.org (`siteName`).
     public static let plingSite = "pling.com"
+
+    /// The catalogue as users know it: pling.com sends every visitor on to opendesktop.org,
+    /// so that name is the one they have seen.
+    public var siteName: String {
+        site == Self.plingSite ? PlingCatalog.siteName : site
+    }
 
     public init(site: String, themeID: Int, page: URL? = nil, fileName: String? = nil, md5: String? = nil,
                 variant: String? = nil) {
@@ -44,7 +52,7 @@ public struct CapeSource: Equatable, Sendable {
               let themeID = PlingCatalog.integer(dict[Key.themeID]), themeID > 0 else { return nil }
         self.site = site
         self.themeID = themeID
-        page = PlingCatalog.secureURL(dict[Key.page])
+        page = PlingCatalog.secureURL(dict[Key.page]).map(PlingCatalog.publicPage)
         fileName = (dict[Key.file] as? String).map(PlingTheme.File.safeName)
         let md5 = (dict[Key.md5] as? String)?.lowercased()
         self.md5 = md5.flatMap { $0.count == 32 && $0.allSatisfy(\.isHexDigit) ? $0 : nil }

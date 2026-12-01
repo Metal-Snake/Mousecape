@@ -172,10 +172,10 @@ enum GalleryError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .fileGone(let name): String(localized: "“\(name)” is no longer offered on pling.com.")
+        case .fileGone(let name): String(localized: "“\(name)” is no longer offered on opendesktop.org.")
         case .tooLarge(let name): String(localized: "“\(name)” is larger than a cursor theme can be; it wasn't downloaded.")
         case .checksumMismatch(let name): String(localized: "“\(name)” arrived damaged (its checksum doesn't match); it wasn't imported.")
-        case .httpStatus(let code): String(localized: "pling.com answered with error \(code).")
+        case .httpStatus(let code): String(localized: "opendesktop.org answered with error \(code).")
         case .versionGone(let name): String(localized: "The new file no longer has the version you installed (“\(name)”). Install the theme again to choose one.")
         }
     }

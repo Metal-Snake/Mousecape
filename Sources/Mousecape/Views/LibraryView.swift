@@ -45,7 +45,7 @@ struct LibraryView: View {
                 } label: {
                     Label("Browse Online", systemImage: "globe")
                 }
-                .help("Browse cursor themes on pling.com (gnome-look.org)")
+                .help("Browse cursor themes on opendesktop.org (gnome-look.org)")
             }
             ToolbarItem {
                 Button {

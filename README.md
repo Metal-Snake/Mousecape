@@ -100,15 +100,15 @@ to replace it or keep both.
 ### Cursor themes online
 
 **File → Browse Cursor Themes Online…** (⇧⌘O, or the globe in the toolbar) shows the
-cursor themes on [pling.com](https://www.pling.com), the catalogue behind gnome-look.org
-and store.kde.org, about 1,200 of them. Search them, sort them by downloads, date added,
+cursor themes on [opendesktop.org](https://www.opendesktop.org), the catalogue behind
+gnome-look.org and store.kde.org, about 1,200 of them. Search them, sort them by downloads, date added,
 last change, rating or name (⌘F jumps to the search field on macOS 15 and later); each
 theme shows the value you sort by. Double-click one to install it; click it for its
 previews, description, files, rating and licence. Click the author's name there, or
 choose **More by …** in a theme's context menu, to see all themes by that author; the
 x next to the name at the top shows everyone's again.
 
-The pictures on pling.com don't always show the cursors. **Preview…** (in a theme's
+The pictures on opendesktop.org don't always show the cursors. **Preview…** (in a theme's
 context menu, or next to each file in its details) downloads the theme and shows every
 cursor as Mousecape would install it, animated, without adding anything to your library.
 With several versions, a menu switches between them; **Install** takes the one shown.
@@ -142,7 +142,7 @@ library. When the author uploads a new version, the mark says **Update Available
 double-click the theme to see, cursor by cursor, what the update changes before you take
 it. **Installed** at the top shows only these themes. An update keeps the cape's name
 and place; its previous state stays in the cape's history. A cape installed from here
-remembers where it came from (its page shows "From pling.com"), also when you copy it to
+remembers where it came from (its page shows "From opendesktop.org"), also when you copy it to
 another Mac or give it away. Most are Linux themes, which Mousecape converts on import
 like any other. The themes are made by others: check a theme's licence before you share
 or change it.
@@ -152,15 +152,15 @@ or change it.
   <img alt="Update Bibata Modern Classic: the Arrow's hot spot changes and the Crosshair and Crosshair 2 cursors are added; Cancel and Update buttons" src="docs/screenshots/gallery-update-light.png">
 </picture>
 
-<sub>The gallery screenshots show Bibata themes by Kaiz (ful1e5) and others from pling.com,
+<sub>The gallery screenshots show Bibata themes by Kaiz (ful1e5) and others from opendesktop.org,
 under GPL-3.0 and CC0. For the update, the installed copy was changed by hand so that there
 is something to compare.</sub>
 
-Mousecape goes online only while this window is open. It asks pling.com's public API (the
-one KDE uses for "Get New Stuff") for the list and the files, sends no data about you,
-and keeps no cookies. Downloads must come over HTTPS, are limited in size and checked
+Mousecape goes online only while this window is open. It asks the catalogue's public API
+at api.pling.com (pling.com is the same catalogue, and this is the API KDE uses for "Get
+New Stuff") for the list and the files, sends no data about you, and keeps no cookies. Downloads must come over HTTPS, are limited in size and checked
 against their checksum, and are imported as untrusted like any other file. Themes that
-pling.com keeps out of apps are not shown.
+the catalogue keeps out of apps are not shown.
 
 ### Applying and checking
 
@@ -288,7 +288,7 @@ testing new macOS versions (see [TESTING.md](TESTING.md)).
 | `Sources/MousecloakCore` | The original cursor engine (Objective-C, manual retain/release) |
 | `Sources/mousecloak` | Command line tool and background agent |
 | `Sources/LoginAgentKit` | The background agent's launch agent file, shared by the app and the command line tool |
-| `Sources/CapeKit` | The cape format, cursor images, editing, the Windows and Xcursor importers, the pling.com catalogue (pure Swift) |
+| `Sources/CapeKit` | The cape format, cursor images, editing, the Windows and Xcursor importers, the opendesktop.org catalogue (pure Swift) |
 | `Sources/Mousecape` | The SwiftUI app: library, history, editor, theme import, online gallery |
 | `Tests` | Swift Testing suites, and `TestSupport` with the file builders they share |
 | `Resources` | Info.plist, app icon |

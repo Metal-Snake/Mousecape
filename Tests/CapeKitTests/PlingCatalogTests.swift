@@ -146,7 +146,7 @@ private func file(_ id: Int, _ name: String, md5: String?) -> PlingTheme.File {
 /// The source travels in the cape file; a broken one is kept as it was, not trusted.
 @Test func capeSourceRoundTrips() throws {
     var cape = Cape(identifier: "local.sweet", name: "Sweet", author: "eliverlara")
-    cape.source = CapeSource(site: "pling.com", themeID: 1393084, page: URL(string: "https://www.pling.com/p/1393084"),
+    cape.source = CapeSource(site: "pling.com", themeID: 1393084, page: URL(string: "https://www.opendesktop.org/p/1393084"),
                              fileName: "Sweet-cursors.tar.xz", md5: "773ae8cb0fc173312f03affafbd8aa4e",
                              variant: "Sweet-cursors/large")
     let read = try Cape(propertyListData: cape.propertyListData())
@@ -181,4 +181,23 @@ private func file(_ id: Int, _ name: String, md5: String?) -> PlingTheme.File {
 func matchesSearchAndAuthor(search: String, author: String?, expected: Bool) throws {
     let theme = try #require(try PlingCatalog.page(from: answer([fullEntry])).themes.first)
     #expect(theme.matches(search: search, author: author) == expected)
+}
+
+/// pling.com redirects its pages to opendesktop.org; links show where users end up.
+@Test func themePagesPointToOpendesktop() throws {
+    let theme = try #require(try PlingCatalog.page(from: answer([fullEntry])).themes.first)
+    #expect(theme.detailPage?.absoluteString == "https://www.opendesktop.org/p/1234")
+    #expect(PlingCatalog.publicPage(URL(string: "https://pling.com/p/5?x=1")!).absoluteString
+            == "https://www.opendesktop.org/p/5?x=1")
+    #expect(PlingCatalog.publicPage(URL(string: "https://example.com/p/5")!).absoluteString == "https://example.com/p/5")
+}
+
+/// The stored site stays "pling.com" (it identifies gallery installs); it shows as
+/// opendesktop.org, and older links are shown the new way.
+@Test func sourceShowsTheCatalogueAsOpendesktop() throws {
+    let source = try #require(CapeSource(propertyList: ["Site": "pling.com", "ID": 7, "Page": "https://www.pling.com/p/7"]))
+    #expect(source.site == "pling.com")
+    #expect(source.siteName == "opendesktop.org")
+    #expect(source.page?.absoluteString == "https://www.opendesktop.org/p/7")
+    #expect(CapeSource(site: "example.org", themeID: 1).siteName == "example.org")
 }

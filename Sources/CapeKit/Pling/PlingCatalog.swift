@@ -13,6 +13,9 @@ public enum PlingCatalog {
     static let apiBase = "https://api.pling.com/ocs/v1/content/data"
     /// Themes per page. The API returns at least 10.
     public static let pageSize = 40
+    /// The catalogue's name for users. pling.com, where the API lives, redirects every
+    /// page to opendesktop.org, so users never see "pling.com".
+    public static let siteName = "opendesktop.org"
     /// The most files read from one theme. Themes with dozens exist (Simp1e Cursors has
     /// 49, one per colour scheme); the bound keeps a crafted entry from listing thousands.
     static let maximumFiles = 100
@@ -79,8 +82,8 @@ public enum PlingCatalog {
 
         public var errorDescription: String? {
             switch self {
-            case .unreadable: String(localized: "The answer from pling.com could not be read.")
-            case .refused(let message): String(localized: "pling.com refused the request: \(message)")
+            case .unreadable: String(localized: "The answer from opendesktop.org could not be read.")
+            case .refused(let message): String(localized: "opendesktop.org refused the request: \(message)")
             }
         }
     }
@@ -105,6 +108,15 @@ public enum PlingCatalog {
         let themes = entries.compactMap(PlingTheme.init(entry:)).filter { !$0.isExcludedFromApps }
         let total = integer(answer["totalitems"]) ?? themes.count
         return Page(themes: themes, totalCount: total, entryCount: entries.count)
+    }
+
+    /// A theme page on www.pling.com as the page it redirects to on www.opendesktop.org,
+    /// so that the link shows (and opens) where users end up. Other links stay.
+    static func publicPage(_ url: URL) -> URL {
+        guard let host = url.host?.lowercased(), host == "pling.com" || host == "www.pling.com",
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
+        components.host = "www.opendesktop.org"
+        return components.url ?? url
     }
 
     /// The API sends numbers sometimes as numbers, sometimes as strings.
@@ -194,7 +206,7 @@ public struct PlingTheme: Identifiable, Hashable, Sendable {
         author = PlingCatalog.string(entry["personid"]) ?? String(localized: "Unknown")
         summary = PlainText.from(html: PlingCatalog.string(entry["summary"]) ?? "")
         description = PlainText.from(html: PlingCatalog.string(entry["description"]) ?? "")
-        detailPage = PlingCatalog.secureURL(entry["detailpage"])
+        detailPage = PlingCatalog.secureURL(entry["detailpage"]).map(PlingCatalog.publicPage)
         previews = (1...9).compactMap { PlingCatalog.secureURL(entry["previewpic\($0)"]) }
         thumbnail = (PlingCatalog.secureURL(entry["smallpreviewpic1"]) ?? previews.first).map(Self.smallVersion)
         downloads = max(0, PlingCatalog.integer(entry["downloads"]) ?? 0)
