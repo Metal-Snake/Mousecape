@@ -79,8 +79,14 @@ there is no x86_64 build.
       - Xcursor themes that `Inherits=` another theme for missing cursors: the inherited
         theme isn't there on a Mac, so those cursors stay macOS's. Could fall back to a
         theme in the same archive.
-      - KDE's SVG cursors (`cursors_scalable/`, Plasma 6): sharp at every scale. Only
-        worth it once themes ship them without Xcursor files.
+      - KDE's SVG cursors (`cursors_scalable/<name>/metadata.json`, Plasma 6): prefer
+        them to the theme's Xcursor files. macOS cursors are bitmaps, so they become
+        images at fixed densities anyway, but Xcursor files usually end at 48 to 96
+        pixels: Mousecape then makes up to 4x, and at a large Cursor size (4 makes a
+        24-point arrow 192 pixels on a Retina display) macOS enlarges the largest image
+        and the cursor turns soft. From SVG, 5x and 10x come out sharp. First check
+        whether macOS 14 draws these SVGs well enough by itself; if not, weigh a library
+        (CLAUDE.md). Hyprcursor themes can hold SVGs too and would share this.
       - `.tar.zst`: the system's libarchive has no built-in zstd.
 - [ ] **Frame chooser follow-ups.** Drag across the filmstrip to select ranges; show the
       gap pattern of the kept frames; open it straight from the library's problem banner.

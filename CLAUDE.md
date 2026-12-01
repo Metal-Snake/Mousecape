@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 Mousecape is a cursor manager for macOS 14+, Apple silicon only. This fork keeps Alex Zielenski's Objective-C cursor engine and rewrites everything
-around it in Swift/SwiftUI. It uses SwiftPM only: no Xcode project and no third-party
-dependencies.
+around it in Swift/SwiftUI. It uses SwiftPM only and no Xcode project. It has no
+third-party dependencies so far; one may come in after a discussion, when we agree it
+is the best way.
 
 README.md is for users. CHANGELOG.md lists the changes per version (Keep a Changelog,
 SemVer, starting at 3.0.0). CHANGES.md records in detail what 3.0.0 changed from upstream
@@ -141,7 +142,9 @@ Capes, themes and archives are untrusted input (see "Hardening" in CHANGES.md):
   third-party artwork whose redistribution isn't cleared.
 - Keep the licence's non-commercial clause and Alex Zielenski's notice in every
   distribution.
-- Don't add x86_64 builds, third-party packages or an Xcode project.
+- Don't add x86_64 builds or an Xcode project. Don't add a third-party package without
+  discussing it first: what it solves, what it costs (licence, size, security, upkeep)
+  and why our own code or the system can't do it as well.
 - Behaviour that touches the live window server (apply, reset, agent) can't be checked by
   `swift test`. Say so when a change needs manual testing on a real Mac, and note what was
   tested, or still needs a test, in TESTING.md.
