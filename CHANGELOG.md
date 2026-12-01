@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- History compares the selected state with the one before it (**Previous**, the new
+  default), so each save shows what it changed. Any other state can still be picked.
 - When the versions of a theme differ only in colour or shape, Which Version no longer
   says they look the same to Mousecape, but asks to compare the cursors shown.
 - Which Version and Update can be resized too, like the other sheets, and remember

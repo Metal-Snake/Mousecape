@@ -47,7 +47,6 @@ there is no x86_64 build.
 
 ## Features and ideas
 
-- [ ] **Changes in History should compare to the previous one** 
 - [ ] **Localization**, String catalogs (`.xcstrings`) need
       `xcstringstool`, which the Command Line Tools don't include. Use plain
       `Localizable.strings` with SwiftPM resources instead, or compile the catalog on CI.

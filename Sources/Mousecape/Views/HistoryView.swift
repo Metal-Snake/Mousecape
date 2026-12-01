@@ -10,15 +10,22 @@ struct HistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var versions: [CapeVersion] = []
     @State private var selected: Entry = .current
-    @State private var comparedWith: Entry = .current
+    /// What the selected entry is compared with: by default the state just before it.
+    @State private var compareMode: Comparison = .previous
     @State private var confirmingRemoval = false
     /// The diff of the compared entries, worked out when they change (nil: not readable).
     @State private var diff: CapeDiff?
     @State private var isComparing = true
 
     private struct CompareKey: Equatable {
-        let entries: [Entry]
+        let entries: [Entry?]
         let versionCount: Int
+    }
+
+    /// The entry just before the selected one, or one picked by hand.
+    enum Comparison: Hashable {
+        case previous
+        case entry(Entry)
     }
 
     /// A stored version, or the cape as it is now.
@@ -60,7 +67,7 @@ struct HistoryView: View {
         .dismissesOnOutsideClick()
         .onAppear(perform: reloadVersions)
         // Restoring changes the current state and adds a version: compare again then too.
-        .task(id: CompareKey(entries: [earlier, later], versionCount: versions.count)) { await compare() }
+        .task(id: CompareKey(entries: [selected, comparedWith], versionCount: versions.count)) { await compare() }
         .confirmationDialog("Remove the saved states of “\(cape.name)”?", isPresented: $confirmingRemoval) {
             Button("Move to Trash", role: .destructive) {
                 do {
@@ -100,19 +107,25 @@ struct HistoryView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Compare with")
-                Picker("Compare with", selection: $comparedWith) {
+                Picker("Compare with", selection: $compareMode) {
+                    Text("Previous").tag(Comparison.previous)
+                    Divider()
                     ForEach(entries.filter { $0 != selected }, id: \.self) { entry in
-                        Text(title(of: entry)).tag(entry)
+                        Text(title(of: entry)).tag(Comparison.entry(entry))
                     }
                 }
                 .labelsHidden()
                 .fixedSize()
             }
-            if isComparing {
+            if comparedWith == nil {
+                Text("Nothing came before \(title(of: selected)).")
+                    .foregroundStyle(.secondary)
+                Spacer()
+            } else if isComparing {
                 ProgressView()
                     .controlSize(.small)
                 Spacer()
-            } else if let diff {
+            } else if let diff, let earlier, let later {
                 Text("Changes from \(title(of: earlier)) to \(title(of: later))")
                     .font(.headline)
                 if diff.isEmpty {
@@ -144,9 +157,27 @@ struct HistoryView: View {
 
     // MARK: - Entries
 
+    /// The entry the selected one is compared with; nil for Previous of the oldest.
+    private var comparedWith: Entry? {
+        switch compareMode {
+        case .previous:
+            let list = entries      // newest first
+            guard let index = list.firstIndex(of: selected), index + 1 < list.count else { return nil }
+            return list[index + 1]
+        case .entry(let entry):
+            return entry
+        }
+    }
+
     /// Of the two compared entries, the older and the newer one.
-    private var earlier: Entry { order(selected) <= order(comparedWith) ? selected : comparedWith }
-    private var later: Entry { earlier == selected ? comparedWith : selected }
+    private var earlier: Entry? {
+        guard let comparedWith else { return nil }
+        return order(selected) <= order(comparedWith) ? selected : comparedWith
+    }
+    private var later: Entry? {
+        guard let comparedWith else { return nil }
+        return earlier == selected ? comparedWith : selected
+    }
 
     private func order(_ entry: Entry) -> Int {
         switch entry {
@@ -176,6 +207,7 @@ struct HistoryView: View {
     /// Reads the two compared states (off the main thread: they can be several MB) and
     /// works out their diff.
     private func compare() async {
+        guard let earlier, let later else { diff = nil; return }
         isComparing = true
         let current = cape
         func url(_ entry: Entry) -> URL? {
@@ -194,18 +226,13 @@ struct HistoryView: View {
 
     private func select(_ entry: Entry) {
         selected = entry
-        if comparedWith == entry {
-            comparedWith = entry == .current ? (versions.first.map(Entry.version) ?? .current) : .current
-        }
+        if compareMode == .entry(entry) { compareMode = .previous }
     }
 
     private func reloadVersions() {
         versions = model.library.versions(of: cape)
         if case .version(let version) = selected, !versions.contains(version) { selected = .current }
-        if case .version(let version) = comparedWith, !versions.contains(version) { comparedWith = .current }
-        if selected == .current && comparedWith == .current, let original = versions.first {
-            selected = .version(original)                       // what changed since it came in
-        }
+        if case .entry(.version(let version)) = compareMode, !versions.contains(version) { compareMode = .previous }
     }
 
     private func restore() {
@@ -213,7 +240,7 @@ struct HistoryView: View {
         if let restored = model.restore(version, of: cape) {
             cape = restored
             selected = .current
-            comparedWith = .current
+            compareMode = .previous
             reloadVersions()
         }
     }
