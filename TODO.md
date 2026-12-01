@@ -23,7 +23,30 @@ a real Mac.
       still does it. GPL-3.0, so only the idea. Our padding would go in the engine at
       apply time, not into the cape.
 
-- [ ] **Incompatible Cursor formats** check why cursors like https://www.opendesktop.org/p/999810 and https://www.opendesktop.org/p/999267 don't work and if a new importer can be written.
+- [ ] **Themes that aren't built yet: xcursorgen sources.** Old themes on opendesktop.org
+      ship the sources that `xcursorgen` builds Xcursor files from, not the files: PNGs
+      and one config per cursor, plus an `install.sh` or `Makefile` that runs
+      `xcursorgen` on Linux. CursorCraft (opendesktop.org 999810, `src/*.cfg`) and The
+      Neverhood (999267, `neverhoodCursor/src/*.conf`; its `.icons/*/cursors` folders
+      are empty until `make` fills them) fail with "no cursor theme found". A config line
+      is `size xhot yhot file.png [delay-ms]`, one per image and frame, and the config's
+      name is the cursor's (`left_ptr.cfg`), so the files map onto `XcursorTheme.macNames`
+      and can go through the same path as Xcursor images (`Xcursor.capeCursor` works
+      from a list of sized, timed images). Aliases the install script makes with `ln`
+      are missing; the base names usually cover macOS's cursors. The Neverhood also has
+      colour variants (`png`, `pngOrange`, …) that its Makefile swaps in; take `png`
+      first, perhaps the others as versions.
+- [ ] **Hyprcursor importer.** Hyprland's own format, as in FrierenBLZ-hypr.zip (Frieren
+      [Animated], opendesktop.org 2355662): a folder with `manifest.hl` (or
+      `manifest.toml`, naming `cursors_directory`) and one `.hlc` per cursor, itself a
+      zip with `meta.hl` (or `meta.toml`) and the images. `meta.hl` gives the hot spot as
+      a fraction of the size (`hotspot_x = 0.0`), one `define_size = <size>, <file>,
+      <delay-ms>` per image and frame, and `define_override` for more names. The names
+      are Xcursor names, so the same mapping applies. Images are PNG, or SVG with size 0,
+      which needs a check whether macOS 14 draws SVG well enough without a package.
+      Such themes nearly always come with an Xcursor file too, which installs already;
+      until then, say "Hyprcursor theme" in the details and in the error instead of "no
+      cursor theme found". Shares the image list with the xcursorgen importer above.
 
 - [ ] **After Deleting a Cape the top one is selected instead of the next one** 
 
