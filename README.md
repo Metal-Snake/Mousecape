@@ -102,7 +102,7 @@ to replace it or keep both.
 **File → Browse Cursor Themes Online…** (⇧⌘O, or the globe in the toolbar) shows the
 cursor themes on [opendesktop.org](https://www.opendesktop.org), the catalogue behind
 gnome-look.org and store.kde.org, about 1,200 of them. Search them, sort them by downloads, date added,
-last change, rating or name (⌘F jumps to the search field on macOS 15 and later); each
+last change, rating or name (the gallery keeps the order you chose; ⌘F jumps to the search field on macOS 15 and later); each
 theme shows the value you sort by. Double-click one to install it; click it for its
 previews, description, files, rating and licence. Click the author's name there, or
 choose **More by …** in a theme's context menu, to see all themes by that author; the

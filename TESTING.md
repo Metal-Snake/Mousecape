@@ -188,6 +188,8 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- Gallery order: Newest chosen, the app quit and opened again: the gallery opens with
+  Newest, the cards show the dates added.
 - Selection after Move to Trash: Geared Brass 64x (third) → McMojave Cursors selected;
   Svanslös Blue (last) → Obsidian; ⌘Z twice brought both back.
 - HiDPI from the images: Obsidian, broodwar and both Geared (1x only) no longer show

@@ -15,7 +15,17 @@ final class CursorGallery {
     }
 
     var search = ""
-    var sort: PlingCatalog.Sort = .popular
+    /// The order of the themes; the gallery opens with the one chosen last.
+    var sort: PlingCatalog.Sort = CursorGallery.savedSort {
+        didSet { UserDefaults.standard.set(sort.rawValue, forKey: Self.sortKey) }
+    }
+
+    static let sortKey = "galleryOrder"
+
+    /// The order chosen last (the API's name for it), or Most Downloaded.
+    static var savedSort: PlingCatalog.Sort {
+        UserDefaults.standard.string(forKey: sortKey).flatMap(PlingCatalog.Sort.init(rawValue:)) ?? .popular
+    }
     var scope: Scope = .all
     /// Only this author's themes (pling.com user name), or nil for everyone's.
     var author: String?

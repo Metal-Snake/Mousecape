@@ -14,13 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In left-handed mode, the library and the gallery preview show the cursors as macOS
   shows them once applied: mirrored, with their own left-handed images, or unchanged,
   by the same rules as the engine. **Settings → Show cursors as applied** (on by
-  default) turns it off.
+  default).
 - More themes by the same author in the gallery: click the author's name in a theme's
   details, or choose **More by …** in its context menu. Under Installed, the search now
   finds authors too, as it does under All Themes.
 
 ### Changed
 
+- The gallery opens with the order chosen last.
 - The gallery names its catalogue opendesktop.org instead of pling.com: pling.com sends
   every visitor there, so that is the name people know. Links to a theme's page go to
   opendesktop.org directly, also in capes installed before.
@@ -50,7 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When opendesktop.org answers that it gets too many requests (error 429), Mousecape
   waits and asks again up to three times, and otherwise says so in words.
 - The gallery shows all files of a theme, not only the first 20 (Simp1e Cursors has 49).
-- An archive gives up to 64 versions instead of 16 (Simp1e-All holds about 48).
+- An archive shows up to 64 versions instead of 16 (Simp1e-All holds about 48).
 - A search typed right after opening the gallery, while the first page was still
   loading, could show "No Results" for a search that has some.
 - Theme names written in quotes in `index.theme` (as in Simp1e) no longer keep the quotes.
