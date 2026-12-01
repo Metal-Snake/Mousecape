@@ -38,6 +38,14 @@ struct SettingsView: View {
                             .frame(width: 40, alignment: .trailing)
                     }
                 }
+            } footer: {
+                // Both write the same value underneath (NOTES.md): changing one moves the other.
+                Text("The same setting as Pointer size in System Settings → Accessibility → Display.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Section {
                 Toggle("Left-handed (mirror pointers)", isOn: $leftHanded)
             }
 

@@ -91,9 +91,6 @@ there is no x86_64 build.
       sdmj76/Mousecape-swiftUI (no clear licence: the idea only).
 - [ ] **Cursor trails:** a line that follows the pointer and shrinks back into it when it
       stops (MaCursor has one; GPL-3.0, so only the idea).
-- [ ] **Accessibility pointer size.** Mousecape's size and the system's pointer size
-      (System Settings → Accessibility → Display → Pointer size) are the same setting
-      underneath. Say so in Settings, or drop Mousecape's own slider.
 - [ ] **Library search and sorting** for big libraries.
 - [ ] **Hot spot fine-tuning** with the arrow keys in the editor preview.
 - [ ] **Show Hot Spots where it can be found.** The library has it only as the crosshair

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings say that Cursor size is the same setting as Pointer size in System Settings →
+  Accessibility → Display.
 - History compares the selected state with the one before it (**Previous**, the new
   default), so each save shows what it changed. Any other state can still be picked.
 - When the versions of a theme differ only in colour or shape, Which Version no longer
