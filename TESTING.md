@@ -188,6 +188,11 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- Geared (opendesktop.org 2358112, six .7z files): Choose Versions… in the details shows
+  all six after about 6 seconds; Brass 32x and 64x installed side by side, and the
+  download folders were gone afterwards. Before the fix it never finished (dnd-ask holds
+  its last frame for 2,000,000,000 ms). The wait on error 429 is covered by tests only;
+  the error didn't come again.
 - Cursors as applied (left-handed mode on, Obsidian): the library shows Arrow, the hands
   and Copy mirrored and Help not (the one the warning names), the sidebar's arrows
   mirrored too; Show cursors as applied off shows them as drawn at once. Not yet looked

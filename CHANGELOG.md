@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A theme's details offer **Choose Versions…**, to install several of its versions side
+  by side, and **Preview All…**, when it has more than one file.
 - In left-handed mode, the library and the gallery preview show the cursors as macOS
   shows them once applied: mirrored, with their own left-handed images, or unchanged,
   by the same rules as the engine. **Settings → Show cursors as applied** (on by
@@ -33,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Installing Geared from the gallery downloaded its files and then never finished, while
+  the app's memory ran full: a frame that is held for 23 days, as some themes do to play
+  once and stop, was expanded into billions of frames. Such a frame now lasts 2 seconds,
+  so the animation pauses before it starts again.
+- When opendesktop.org answers that it gets too many requests (error 429), Mousecape
+  waits and asks again up to three times, and otherwise says so in words.
 - The gallery shows all files of a theme, not only the first 20 (Simp1e Cursors has 49).
 - An archive gives up to 64 versions instead of 16 (Simp1e-All holds about 48).
 - A search typed right after opening the gallery, while the first page was still

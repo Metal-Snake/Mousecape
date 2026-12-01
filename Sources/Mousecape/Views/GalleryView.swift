@@ -64,7 +64,8 @@ struct GalleryView: View {
                                 .compactMap(\.source?.fileName)),
                             update: model.update(for: theme),
                             onShowInLibrary: { show($0) },
-                            onShowUpdate: { updateRequest = UpdateRequest(theme: theme, file: $0) }) { file in
+                            onShowUpdate: { updateRequest = UpdateRequest(theme: theme, file: $0) },
+                            onInstallSeveral: { installTheme(theme) }) { file in
                 install([file], of: theme)
             }
         }
@@ -387,6 +388,8 @@ private struct ThemeDetailView: View {
     let update: PlingTheme.File?
     let onShowInLibrary: (Cape) -> Void
     let onShowUpdate: (PlingTheme.File) -> Void
+    /// Downloads every file and asks which versions to install, one or several.
+    let onInstallSeveral: () -> Void
     let onInstall: (PlingTheme.File) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openWindow) private var openWindow
@@ -501,7 +504,23 @@ private struct ThemeDetailView: View {
 
     private var files: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Files").font(.headline)
+            HStack {
+                Text("Files").font(.headline)
+                Spacer()
+                // With several files, the versions of all of them side by side, to tick
+                // one or more; as a double-click on the theme does.
+                let installable = CursorGallery.installableFiles(of: theme)
+                if installable.count > 1 {
+                    Button("Preview All…") { previewRequest = PreviewRequest(theme: theme, files: installable) }
+                        .help("Download every file and show the cursors of each version")
+                    Button("Choose Versions…") {
+                        onInstallSeveral()
+                        dismiss()
+                    }
+                    .help("Download every file, then pick one or more versions to install")
+                    .disabled(gallery.downloading.contains(theme.id))
+                }
+            }
             if theme.files.isEmpty {
                 Text("This theme has no files to download here; its page may say where to get it.")
                     .foregroundStyle(.secondary)

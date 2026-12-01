@@ -180,6 +180,21 @@ private func pixel(_ image: CGImage, _ x: Int, _ y: Int) -> NSColor {
     #expect(long.stepDurations?.map { ($0 * 60).rounded() } == [1, 40])
 }
 
+/// A step held for days (Geared's dnd-ask: 2,000,000,000 ms after 33 ms frames) neither
+/// expands into billions of frames nor swallows the animation: it lasts two seconds.
+@Test func capsVeryLongSteps() {
+    let held = CursorSheet.timeline(steps: Array(0..<16), durations: Array(repeating: 33, count: 15) + [2_000_000_000],
+                                    unit: 0.001)
+    #expect(held.frames == Array(0..<16))
+    #expect(held.stepDurations?.last == 2.0)
+    #expect(held.stepDurations?.first == 0.033)
+    // All held equally long: one frame each, two seconds.
+    #expect(CursorSheet.timeline(steps: [0, 1], durations: [5_000_000, 9_000_000], unit: 0.001).duration == 2.0)
+    // Zero durations don't divide by zero.
+    #expect(CursorSheet.timeline(steps: [0, 1], durations: [0, 0], unit: 0.001).frames == [0, 1])
+    #expect(CursorSheet.timeline(steps: [0, 1], durations: [0, 3], unit: 0.001).frames == [1])   // no time, not shown
+}
+
 // MARK: - Converting
 
 @Test func convertsLargeCursorToPoints() throws {

@@ -168,6 +168,8 @@ enum GalleryError: LocalizedError {
     case tooLarge(String)
     case checksumMismatch(String)
     case httpStatus(Int)
+    /// Too many requests (HTTP 429), still after waiting and asking again.
+    case busy
     case versionGone(String)
 
     var errorDescription: String? {
@@ -176,6 +178,7 @@ enum GalleryError: LocalizedError {
         case .tooLarge(let name): String(localized: "“\(name)” is larger than a cursor theme can be; it wasn't downloaded.")
         case .checksumMismatch(let name): String(localized: "“\(name)” arrived damaged (its checksum doesn't match); it wasn't imported.")
         case .httpStatus(let code): String(localized: "opendesktop.org answered with error \(code).")
+        case .busy: String(localized: "opendesktop.org is getting too many requests right now. Try again in a minute.")
         case .versionGone(let name): String(localized: "The new file no longer has the version you installed (“\(name)”). Install the theme again to choose one.")
         }
     }
@@ -201,9 +204,44 @@ enum Downloader {
         return "Mousecape/\(version.split(separator: " ").first ?? "dev")"
     }
 
+    /// How long to wait before asking again when the server is busy (HTTP 429 or 503):
+    /// three more tries, about 17 seconds in all. A `Retry-After` the server sends counts
+    /// instead, up to `longestWait`.
+    static let retryDelays: [Duration] = [.seconds(2), .seconds(5), .seconds(10)]
+    static let longestWait: Duration = .seconds(30)
+
+    /// Makes a request, and while the server answers that it is busy, waits and makes it
+    /// again. `discard` cleans up what a busy answer left (a downloaded error page).
+    static func retryingWhenBusy<T>(delays: [Duration] = retryDelays,
+                                    _ request: () async throws -> (T, URLResponse),
+                                    discard: (T) -> Void = { _ in }) async throws -> (T, URLResponse) {
+        for delay in delays {
+            let (value, response) = try await request()
+            guard let http = response as? HTTPURLResponse, [429, 503].contains(http.statusCode) else {
+                return (value, response)
+            }
+            discard(value)
+            let wait = retryAfter(http.value(forHTTPHeaderField: "Retry-After")) ?? delay
+            try await Task.sleep(for: min(wait, longestWait))
+        }
+        return try await request()
+    }
+
+    /// The wait a `Retry-After` header asks for: seconds, or an HTTP date.
+    static func retryAfter(_ value: String?, now: Date = .now) -> Duration? {
+        guard let value = value?.trimmingCharacters(in: .whitespaces), !value.isEmpty else { return nil }
+        if let seconds = Int(value) { return .seconds(max(0, seconds)) }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "GMT")
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        guard let date = formatter.date(from: value) else { return nil }
+        return .seconds(max(0, Int(date.timeIntervalSince(now).rounded(.up))))
+    }
+
     static func data(from url: URL) async throws -> Data {
         guard url.scheme == "https" else { throw URLError(.badURL) }
-        let (data, response) = try await session.data(from: url)
+        let (data, response) = try await retryingWhenBusy { try await session.data(from: url) }
         try check(response)
         guard data.count <= maximumAnswerSize else { throw URLError(.dataLengthExceedsMaximum) }
         return data
@@ -217,7 +255,9 @@ enum Downloader {
         let downloaded: URL
         let response: URLResponse
         do {
-            (downloaded, response) = try await session.download(from: file.url, delegate: limit)
+            (downloaded, response) = try await retryingWhenBusy({
+                try await session.download(from: file.url, delegate: limit)
+            }, discard: { try? FileManager.default.removeItem(at: $0) })
         } catch let error as URLError where error.code == .cancelled && limit.exceeded {
             throw GalleryError.tooLarge(file.name)
         }
@@ -245,7 +285,7 @@ enum Downloader {
 
     private static func check(_ response: URLResponse) throws {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw GalleryError.httpStatus(http.statusCode)
+            throw http.statusCode == 429 ? GalleryError.busy : GalleryError.httpStatus(http.statusCode)
         }
     }
 }

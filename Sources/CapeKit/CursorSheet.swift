@@ -73,22 +73,32 @@ public enum CursorSheet {
     /// are repeated in units of the common divisor of their durations, as long as that stays
     /// within the frame limit. Otherwise every step stays one frame with the average
     /// duration, and `stepDurations` keeps each step's own (for choosing frames by time).
+    ///
+    /// A step lasts at most `longestStep` seconds. Some themes hold their last frame for days
+    /// (Geared's dnd-ask: 2,000,000,000 ms) to play once and stop; macOS loops every
+    /// animation, so such a hold becomes a pause before it starts again.
     static func timeline(steps: [Int], durations: [Int], unit: Double)
         -> (frames: [Int], duration: Double, stepDurations: [Double]?) {
+        let longest = max(1, Int(longestStep / unit))
+        let durations = durations.map { min(max($0, 0), longest) }
         guard let first = durations.first else { return (steps, unit, nil) }
         if durations.allSatisfy({ $0 == first }) {
             return (steps, Double(first) * unit, nil)
         }
+        // Counted before expanding: a tiny divisor would ask for billions of frames.
         let divisor = durations.reduce(0, gcd)
-        let expanded = zip(steps, durations).flatMap { step, duration in
-            Array(repeating: step, count: duration / divisor)
-        }
-        if divisor > 0, expanded.count <= CapeCursor.maximumFrameCount {
+        if divisor > 0, durations.reduce(0, { $0 + $1 / divisor }) <= CapeCursor.maximumFrameCount {
+            let expanded = zip(steps, durations).flatMap { step, duration in
+                Array(repeating: step, count: duration / divisor)
+            }
             return (expanded, Double(divisor) * unit, nil)
         }
         let average = Double(durations.reduce(0, +)) / Double(durations.count)
         return (steps, average * unit, durations.map { Double($0) * unit })
     }
+
+    /// The longest a single step of an animation lasts, in seconds.
+    static let longestStep = 2.0
 
     static func gcd(_ a: Int, _ b: Int) -> Int {
         b == 0 ? a : gcd(b, a % b)

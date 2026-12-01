@@ -125,7 +125,7 @@ With several versions, a menu switches between them; **Install** takes the one s
 
 Many themes come in several versions: a Linux and a Windows file, or one archive with a
 Regular, a Large and an Extra-Large version. Mousecape then downloads them all and asks
-which ones you want: tick more than one to install them side by side, each as a cape of
+which ones you want (also **Choose Versions…** in the details): tick more than one to install them side by side, each as a cape of
 its own. Versions of the same name get what tells them apart added to their name. It shows how they differ: a few cursors of each at their real size,
 and how many cursors each has, how large and how sharp they are and which are animated,
 with what differs in bold. It suggests the version with the most cursors, then the
