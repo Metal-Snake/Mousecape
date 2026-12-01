@@ -48,7 +48,6 @@ a real Mac.
       until then, say "Hyprcursor theme" in the details and in the error instead of "no
       cursor theme found". Shares the image list with the xcursorgen importer above.
 
-- [ ] **After Deleting a Cape the top one is selected instead of the next one** 
 
 ## Build and release
 

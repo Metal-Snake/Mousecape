@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- After moving a cape to the Trash, the library selects the cape that took its place (or
+  the one before, when it was the last), not the first in the list.
 - "HiDPI" in the library and the gallery preview now means that the cape has images
   sharp on Retina displays (the arrow at 2x or more). Before, every converted theme was
   called HiDPI, also old ones with small images only. Converting and saving set the

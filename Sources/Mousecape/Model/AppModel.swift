@@ -533,10 +533,20 @@ final class AppModel {
     }
 
     private func moveToTrash(_ cape: Cape) {
+        let position = library.capes.firstIndex { $0.id == cape.id }
         perform {
             trashedForUndo.append(try library.delete(cape))
-            if selection == cape.id { selection = library.capes.first?.id }
+            if selection == cape.id {
+                selection = Self.neighbour(at: position, in: library.capes)?.id
+            }
         }
+    }
+
+    /// The cape to select after the one at `position` went: the one that moved up into its
+    /// place, or, when it was the last, the one before it, as the Finder does.
+    static func neighbour(at position: Int?, in remaining: [Cape]) -> Cape? {
+        guard let position, !remaining.isEmpty else { return remaining.first }
+        return remaining[min(position, remaining.count - 1)]
     }
 
     // MARK: - Undo

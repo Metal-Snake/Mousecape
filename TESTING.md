@@ -188,6 +188,8 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- Selection after Move to Trash: Geared Brass 64x (third) → McMojave Cursors selected;
+  Svanslös Blue (last) → Obsidian; ⌘Z twice brought both back.
 - HiDPI from the images: Obsidian, broodwar and both Geared (1x only) no longer show
   HiDPI, McMojave (1x and 2x) still does; the editor says "Yes, sharp on Retina displays"
   for McMojave.
