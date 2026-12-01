@@ -64,6 +64,8 @@ displays change. Turn it on in **Settings → Apply cape at login**.
 
 **Settings** also hold the **Cursor size** (the same setting as the pointer size in
 System Settings → Accessibility) and **Left-handed** mode, which mirrors the pointers.
+In left-handed mode, the library and the gallery preview show the cursors mirrored as
+macOS shows them; **Show cursors as applied** turns that off.
 
 ## Capes
 

@@ -5,6 +5,7 @@ struct SettingsView: View {
 
     @State private var scale = EnginePreferences.cursorScale ?? Engine.scale
     @State private var leftHanded = EnginePreferences.leftHanded
+    @AppStorage(AppliedLook.settingKey) private var showsCursorsAsApplied = true
 
     var body: some View {
         Form {
@@ -42,11 +43,19 @@ struct SettingsView: View {
                 // Both write the same value underneath (NOTES.md): changing one moves the other.
                 Text("The same setting as Pointer size in System Settings → Accessibility → Display.")
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Section {
                 Toggle("Left-handed (mirror pointers)", isOn: $leftHanded)
+                Toggle("Show cursors as applied", isOn: $showsCursorsAsApplied)
+                    .disabled(!leftHanded)
+            } footer: {
+                Text("The library and the gallery preview show the pointers mirrored, as macOS shows them in left-handed mode.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             HistorySettings(library: model.library)

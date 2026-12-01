@@ -140,3 +140,24 @@ private func cursor(_ identifier: String, hotSpot: CGPoint = CGPoint(x: 1, y: 1)
         #expect(cape.leftHandedLook(of: cape.cursors[0]) == .mirrored)
     }
 }
+
+/// The cursors as the library shows them in left-handed mode: by the cape's rules, so a
+/// variant follows its base and a cape drawn for the left hand stays as it is.
+@Test func showsCursorsAsLeftHandedModeApplies() throws {
+    var cape = Cape(identifier: "test", name: "T", author: "", cursors: [
+        try cursor("com.apple.coregraphics.Arrow"),
+        try cursor("com.apple.coregraphics.IBeam"),
+        try cursor("com.apple.coregraphics.IBeamS"),
+    ])
+    cape.cursors[1].mirrorForLeftHanded = true
+    let arrow = try #require(cape.leftHanded(cape.cursors[0]))
+    #expect(arrow.hotSpot == CGPoint(x: 14, y: 1))                       // mirrored
+    #expect(try alpha(arrow.representations[0], x: 15, y: 0) > 0)
+    #expect(try alpha(arrow.representations[0], x: 0, y: 0) == 0)
+    // IBeamS has no setting of its own and takes IBeam's Mirror.
+    #expect(cape.leftHanded(cape.cursors[2])?.hotSpot == CGPoint(x: 14, y: 1))
+    #expect(cape.cursors[2].leftHanded(inLeftHandedCape: false)?.hotSpot == CGPoint(x: 1, y: 1))
+    // Drawn for the left hand: the arrow stays as it is.
+    cape.cursors[0].hotSpot = CGPoint(x: 14, y: 1)
+    #expect(cape.leftHanded(cape.cursors[0]) == cape.cursors[0])
+}

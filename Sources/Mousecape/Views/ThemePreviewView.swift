@@ -18,6 +18,7 @@ struct ThemePreviewView: View {
     @State private var selectedID: ThemeOption.ID?
     @State private var failure: String?
     @AppStorage("showsHotSpots") private var showsHotSpots = false
+    var appliedLook = AppliedLook()
 
     private let columns = [GridItem(.adaptive(minimum: 120, maximum: 160), spacing: 16)]
 
@@ -89,8 +90,8 @@ struct ThemePreviewView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(selected.cape.cursors) { cursor in
-                        CursorTile(cursor: cursor, showsHotSpot: showsHotSpots,
-                                   problems: problems[cursor.identifier] ?? [])
+                        CursorTile(cursor: cursor, look: appliedLook.look(of: cursor, in: selected.cape),
+                                   showsHotSpot: showsHotSpots, problems: problems[cursor.identifier] ?? [])
                     }
                 }
                 .padding(20)

@@ -188,6 +188,10 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- Cursors as applied (left-handed mode on, Obsidian): the library shows Arrow, the hands
+  and Copy mirrored and Help not (the one the warning names), the sidebar's arrows
+  mirrored too; Show cursors as applied off shows them as drawn at once. Not yet looked
+  at: the gallery preview, and a cape with own left-handed images.
 - Gallery author filter: More by vinceliuice shows his 9 themes with "Themes by
   vinceliuice" at the top; Installed then shows only McMojave, and the x shows everyone's
   again. Under Installed, "supermario" finds Miku Cursors by its author. The author link

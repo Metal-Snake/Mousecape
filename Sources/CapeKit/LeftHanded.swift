@@ -96,9 +96,14 @@ extension CapeCursor {
     public var leftHanded: CapeCursor? { leftHanded(inLeftHandedCape: false) }
 
     public func leftHanded(inLeftHandedCape: Bool) -> CapeCursor? {
+        leftHanded(as: leftHandedLook(inLeftHandedCape: inLeftHandedCape))
+    }
+
+    /// The cursor with the given left-handed look; nil if mirroring fails.
+    public func leftHanded(as look: LeftHandedLook) -> CapeCursor? {
         var copy = self
         copy.leftHandedRepresentations = []
-        switch leftHandedLook(inLeftHandedCape: inLeftHandedCape) {
+        switch look {
         case .unchanged:
             return copy
         case .ownImages:
@@ -147,6 +152,12 @@ extension Cape {
     /// How a cursor of this cape looks in left-handed mode, as the engine applies it: a
     /// variant such as IBeamS (or core cursor 1) without a setting of its own takes its
     /// base's mirror setting, and a cape drawn for the left hand isn't mirrored.
+    /// A cursor of this cape as left-handed mode shows it, by the engine's rules
+    /// (`leftHandedLook(of:)`); nil if mirroring fails. For showing capes as applied.
+    public func leftHanded(_ cursor: CapeCursor) -> CapeCursor? {
+        cursor.leftHanded(as: leftHandedLook(of: cursor))
+    }
+
     public func leftHandedLook(of cursor: CapeCursor) -> CapeCursor.LeftHandedLook {
         guard cursor.mirrorForLeftHanded == nil, !cursor.hasOwnLeftHandedImages,
               let base = CursorNames.baseOfVariant(cursor.identifier),

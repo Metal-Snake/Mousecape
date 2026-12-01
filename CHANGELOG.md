@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- In left-handed mode, the library and the gallery preview show the cursors as macOS
+  shows them once applied: mirrored, with their own left-handed images, or unchanged,
+  by the same rules as the engine. **Settings → Show cursors as applied** (on by
+  default) turns it off.
 - More themes by the same author in the gallery: click the author's name in a theme's
   details, or choose **More by …** in its context menu. Under Installed, the search now
   finds authors too, as it does under All Themes.

@@ -49,3 +49,63 @@ struct CursorPreview: View {
         .accessibilityLabel(cursor.name)
     }
 }
+
+/// How the library shows cursors: as macOS shows them once applied. In left-handed mode,
+/// with Settings → Show Cursors as Applied on, that is mirrored (or the cursor's own
+/// left-handed images) where the engine does so. Both settings are watched, so the
+/// pictures change with them.
+struct AppliedLook: DynamicProperty {
+    /// The engine's setting, in its domain.
+    @AppStorage("MCHandedness", store: EnginePreferences.defaults) private var leftHanded = false
+    @AppStorage(AppliedLook.settingKey) private var showsAsApplied = true
+
+    static let settingKey = "showsCursorsAsApplied"
+
+    /// The left-handed look to show, or nil to show the cursor as it is drawn.
+    func look(of cursor: CapeCursor, in cape: Cape) -> CapeCursor.LeftHandedLook? {
+        guard leftHanded, showsAsApplied else { return nil }
+        let look = cape.leftHandedLook(of: cursor)
+        return look == .unchanged ? nil : look
+    }
+}
+
+/// A `CursorPreview` of the cursor with a left-handed look. Own images are swapped in at
+/// once; mirroring decodes and flips every image, so it runs in the background, with a
+/// spinner rather than the unmirrored cursor in the meantime.
+struct AppliedCursorPreview: View {
+    let cursor: CapeCursor
+    let look: CapeCursor.LeftHandedLook?
+    var zoom: CGFloat = 1
+    var showsHotSpot = false
+
+    @State private var mirrored: CapeCursor?
+
+    private struct MirrorKey: Equatable {
+        let cursor: CapeCursor
+        let isMirrored: Bool
+    }
+
+    var body: some View {
+        Group {
+            switch look {
+            case nil, .unchanged?:
+                CursorPreview(cursor: cursor, zoom: zoom, showsHotSpot: showsHotSpot)
+            case .ownImages?:
+                CursorPreview(cursor: cursor.leftHanded(as: .ownImages) ?? cursor, zoom: zoom, showsHotSpot: showsHotSpot)
+            case .mirrored?:
+                if let mirrored, mirrored.identifier == cursor.identifier {
+                    CursorPreview(cursor: mirrored, zoom: zoom, showsHotSpot: showsHotSpot)
+                } else {
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(width: cursor.size.width * zoom, height: cursor.size.height * zoom)
+                }
+            }
+        }
+        .task(id: MirrorKey(cursor: cursor, isMirrored: look == .mirrored)) {
+            guard look == .mirrored else { mirrored = nil; return }
+            let source = cursor
+            mirrored = await Task.detached { source.leftHanded(as: .mirrored) ?? source }.value
+        }
+    }
+}

@@ -12,6 +12,7 @@ struct CapeDetailView: View {
     let onEdit: (String?) -> Void
 
     @AppStorage("showsHotSpots") private var showsHotSpots = false
+    var appliedLook = AppliedLook()
 
     private let columns = [GridItem(.adaptive(minimum: 120, maximum: 160), spacing: 16)]
 
@@ -24,8 +25,8 @@ struct CapeDetailView: View {
                 }
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(cape.cursors) { cursor in
-                        CursorTile(cursor: cursor, showsHotSpot: showsHotSpots,
-                                   problems: problems[cursor.identifier] ?? [])
+                        CursorTile(cursor: cursor, look: appliedLook.look(of: cursor, in: cape),
+                                   showsHotSpot: showsHotSpots, problems: problems[cursor.identifier] ?? [])
                     }
                 }
                 // Fresh tiles per cape: capes share cursor identifiers, and reused tiles
@@ -142,12 +143,14 @@ private struct ProblemBanner: View {
 /// A cursor in a grid: animated, at twice its size where it fits, with its name and size.
 struct CursorTile: View {
     let cursor: CapeCursor
+    /// The left-handed look to show it with (`AppliedLook`), or nil for as drawn.
+    var look: CapeCursor.LeftHandedLook?
     let showsHotSpot: Bool
     let problems: [CursorProblem]
 
     var body: some View {
         VStack(spacing: 8) {
-            CursorPreview(cursor: cursor, zoom: zoom, showsHotSpot: showsHotSpot)
+            AppliedCursorPreview(cursor: cursor, look: look, zoom: zoom, showsHotSpot: showsHotSpot)
                 .frame(width: 96, height: 96)
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(alignment: .topTrailing) {

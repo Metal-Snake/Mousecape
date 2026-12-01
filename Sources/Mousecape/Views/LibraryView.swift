@@ -233,12 +233,14 @@ private struct CapeRow: View {
     let isApplied: Bool
     let isEdited: Bool
     let problems: [String: [CursorProblem]]
+    var appliedLook = AppliedLook()
 
     var body: some View {
         HStack(spacing: 10) {
             Group {
                 if let arrow = cape.cursors.first {
-                    CursorPreview(cursor: arrow, zoom: min(1, 28 / max(arrow.size.width, arrow.size.height)))
+                    AppliedCursorPreview(cursor: arrow, look: appliedLook.look(of: arrow, in: cape),
+                                         zoom: min(1, 28 / max(arrow.size.width, arrow.size.height)))
                 }
             }
             .frame(width: 32, height: 32)
