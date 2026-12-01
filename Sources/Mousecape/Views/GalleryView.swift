@@ -18,6 +18,10 @@ struct GalleryView: View {
     var body: some View {
         @Bindable var gallery = gallery
         VStack(spacing: 0) {
+            if let author = gallery.author {
+                authorBar(author)
+                Divider()
+            }
             content
             Divider()
             footer
@@ -48,11 +52,13 @@ struct GalleryView: View {
         }
         .onChange(of: gallery.sort) { gallery.reload() }
         .onChange(of: gallery.scope) { gallery.reload() }
+        .onChange(of: gallery.author) { gallery.reload() }
         .task {
             if gallery.themes.isEmpty { gallery.reload() }
         }
         .sheet(item: $detailTheme) { theme in
             ThemeDetailView(model: model, theme: theme, gallery: gallery,
+                            onShowAuthor: { gallery.showThemes(by: $0) },
                             installedCape: model.library.cape(installedFromGalleryTheme: theme.id),
                             installedFiles: Set(model.library.capes(installedFromGalleryTheme: theme.id)
                                 .compactMap(\.source?.fileName)),
@@ -130,6 +136,9 @@ struct GalleryView: View {
                                     Button("Show Update…") { updateRequest = UpdateRequest(theme: theme, file: update) }
                                 }
                                 Button("Details…") { detailTheme = theme }
+                                if gallery.author == nil {
+                                    Button("More by \(theme.author)") { gallery.showThemes(by: theme.author) }
+                                }
                                 if let cape = model.library.cape(installedFromGalleryTheme: theme.id) {
                                     Button("Show in Library") { show(cape) }
                                 }
@@ -152,6 +161,26 @@ struct GalleryView: View {
                 }
             }
         }
+    }
+
+    /// Says whose themes are shown, with the way back to everyone's.
+    private func authorBar(_ author: String) -> some View {
+        HStack {
+            Label("Themes by \(author)", systemImage: "person")
+                .font(.headline)
+            Button {
+                gallery.author = nil
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
+            .help("Show themes by everyone")
+            .accessibilityLabel("Show themes by everyone")
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     private var footer: some View {
@@ -348,6 +377,8 @@ private struct ThemeDetailView: View {
     let model: AppModel
     let theme: PlingTheme
     let gallery: CursorGallery
+    /// Shows only this author's themes in the gallery.
+    let onShowAuthor: (String) -> Void
     /// The cape this theme was installed as, if it is in the library.
     let installedCape: Cape?
     /// The files capes in the library were installed from: only these say Install Again.
@@ -419,7 +450,16 @@ private struct ThemeDetailView: View {
             // part wraps on its own.
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 12) {
-                    Text("by \(theme.author)")
+                    HStack(spacing: 4) {
+                        Text("by")
+                        Button(theme.author) {
+                            onShowAuthor(theme.author)
+                            dismiss()
+                        }
+                        .buttonStyle(.link)
+                        .foregroundStyle(.tint)     // the line around it is grey
+                        .help("Show all themes by \(theme.author)")
+                    }
                     Text("\(theme.downloads.formatted()) downloads")
                     Text("rated \(theme.rating.formatted(.number.precision(.fractionLength(1)))) of 10")
                 }

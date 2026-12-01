@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- More themes by the same author in the gallery: click the author's name in a theme's
+  details, or choose **More by …** in its context menu. Under Installed, the search now
+  finds authors too, as it does under All Themes.
+
 ### Changed
 
 - History compares the selected state with the one before it (**Previous**, the new
@@ -20,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The gallery shows all files of a theme, not only the first 20 (Simp1e Cursors has 49).
 - An archive gives up to 64 versions instead of 16 (Simp1e-All holds about 48).
+- A search typed right after opening the gallery, while the first page was still
+  loading, could show "No Results" for a search that has some.
 - Theme names written in quotes in `index.theme` (as in Simp1e) no longer keep the quotes.
 
 ## [3.7.0] - 2026-11-28

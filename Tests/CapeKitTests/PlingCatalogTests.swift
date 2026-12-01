@@ -163,3 +163,22 @@ private func file(_ id: Int, _ name: String, md5: String?) -> PlingTheme.File {
     #expect(unknown.source == nil)
     #expect(try Cape(propertyListData: unknown.propertyListData()).propertyList["Source"] as? [String: String] == ["Site": "pling.com"])
 }
+
+/// The author filter: the API's `user`, only when one is given.
+@Test func listsOneAuthorsThemes() throws {
+    let items = try #require(URLComponents(url: PlingCatalog.listURL(search: "ice", author: " Kaiz "),
+                                           resolvingAgainstBaseURL: false)?.queryItems)
+    #expect(items.contains(URLQueryItem(name: "user", value: "Kaiz")))
+    #expect(items.contains(URLQueryItem(name: "search", value: "ice")))
+    #expect(!PlingCatalog.listURL(author: "").absoluteString.contains("user="))
+    #expect(!PlingCatalog.listURL().absoluteString.contains("user="))
+}
+
+/// Installed themes are filtered here: the search looks at name and author, the author
+/// filter at the author only, ignoring case.
+@Test(arguments: [("", nil, true), ("test", nil, true), ("SOMEONE", nil, true), ("bibata", nil, false),
+                  ("", "Someone", true), ("", "corvian", false), ("test", "someone", true)])
+func matchesSearchAndAuthor(search: String, author: String?, expected: Bool) throws {
+    let theme = try #require(try PlingCatalog.page(from: answer([fullEntry])).themes.first)
+    #expect(theme.matches(search: search, author: author) == expected)
+}

@@ -17,6 +17,8 @@ final class CursorGallery {
     var search = ""
     var sort: PlingCatalog.Sort = .popular
     var scope: Scope = .all
+    /// Only this author's themes (pling.com user name), or nil for everyone's.
+    var author: String?
     /// The themes installed from the gallery whose capes are still in the library (set by
     /// the app model, which knows the library).
     @ObservationIgnored var installedThemeIDs: () -> [Int] = { [] }
@@ -30,10 +32,25 @@ final class CursorGallery {
 
     @ObservationIgnored private var nextPage = 0
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    /// Counts reloads. A cancelled load still runs to its end; only the current one may
+    /// change the state. Otherwise a reload while a page was loading (a search typed
+    /// right after opening, or More by, which changes three settings at once) found
+    /// isLoading still set, loaded nothing, and showed "No Results".
+    @ObservationIgnored private var generation = 0
+
+    /// All themes by `author` on pling.com: leaves Installed and the search, which would
+    /// hide most of them. The view reloads on the change.
+    func showThemes(by author: String) {
+        search = ""
+        scope = .all
+        self.author = author
+    }
 
     /// Starts over with the current search and order.
     func reload() {
         loadTask?.cancel()
+        generation += 1
+        isLoading = false
         themes = []
         totalCount = 0
         nextPage = 0
@@ -50,12 +67,13 @@ final class CursorGallery {
             loadInstalled()
             return
         }
-        let url = PlingCatalog.listURL(search: search, sort: sort, page: nextPage)
+        let url = PlingCatalog.listURL(search: search, sort: sort, page: nextPage, author: author)
+        let current = generation
         loadTask = Task {
-            defer { isLoading = false }
+            defer { if generation == current { isLoading = false } }
             do {
                 let page = try PlingCatalog.page(from: try await Downloader.data(from: url))
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, generation == current else { return }
                 // A theme can move to another page between two requests; show it once.
                 let known = Set(themes.map(\.id))
                 themes += page.themes.filter { !known.contains($0.id) }
@@ -65,30 +83,31 @@ final class CursorGallery {
             } catch is CancellationError {
             } catch let error as URLError where error.code == .cancelled {
             } catch {
-                errorMessage = error.localizedDescription
+                if generation == current { errorMessage = error.localizedDescription }
             }
         }
     }
 
     /// The installed themes, one request each (there are only a few), in the chosen order;
-    /// the search filters them by name.
+    /// the search filters them by name and author, as pling.com's own search does.
     private func loadInstalled() {
         let ids = installedThemeIDs()
-        let search = search.trimmingCharacters(in: .whitespaces)
+        let search = search, author = author
         let sort = sort
+        let current = generation
         loadTask = Task {
-            defer { isLoading = false }
+            defer { if generation == current { isLoading = false } }
             var found: [PlingTheme] = []
             for id in ids {
                 guard !Task.isCancelled else { return }
                 do {
                     found += try PlingCatalog.page(from: try await Downloader.data(from: PlingCatalog.themeURL(id: id))).themes
                 } catch {
-                    errorMessage = error.localizedDescription      // the others still show
+                    if generation == current { errorMessage = error.localizedDescription }   // the others still show
                 }
             }
-            guard !Task.isCancelled else { return }
-            if !search.isEmpty { found = found.filter { $0.name.localizedCaseInsensitiveContains(search) } }
+            guard !Task.isCancelled, generation == current else { return }
+            found = found.filter { $0.matches(search: search, author: author) }
             themes = found.sorted { first, second in
                 switch sort {
                 case .popular: first.downloads > second.downloads

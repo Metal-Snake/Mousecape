@@ -188,6 +188,11 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- Gallery author filter: More by vinceliuice shows his 9 themes with "Themes by
+  vinceliuice" at the top; Installed then shows only McMojave, and the x shows everyone's
+  again. Under Installed, "supermario" finds Miku Cursors by its author. The author link
+  in the details of Hatsune Miku Cursors leaves the search and shows all 161 themes by
+  pxryzl. A search typed right after opening the gallery ("miku") finds its 6 themes.
 - History with Previous (Obsidian saved twice, HiDPI off and on again): Current shows
   HiDPI – → ✓ against the saved state, the saved state ✓ → – against the original, and
   the original "Nothing came before Original."

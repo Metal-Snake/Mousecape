@@ -102,7 +102,9 @@ cursor themes on [pling.com](https://www.pling.com), the catalogue behind gnome-
 and store.kde.org, about 1,200 of them. Search them, sort them by downloads, date added,
 last change, rating or name (⌘F jumps to the search field on macOS 15 and later); each
 theme shows the value you sort by. Double-click one to install it; click it for its
-previews, description, files, rating and licence.
+previews, description, files, rating and licence. Click the author's name there, or
+choose **More by …** in a theme's context menu, to see all themes by that author; the
+x next to the name at the top shows everyone's again.
 
 The pictures on pling.com don't always show the cursors. **Preview…** (in a theme's
 context menu, or next to each file in its details) downloads the theme and shows every

@@ -78,22 +78,13 @@ there is no x86_64 build.
       27.0.1 that is exactly the set the fork handles today
       ([NOTES.md](NOTES.md#system-cursor-names)). When a future macOS adds more, use this
       list for backup, reset and syncing instead of the fixed one.
-- [ ] **Gallery follow-ups.** More sources than pling.com. Mark themes imported by hand
-  too (only gallery installs are known now; names alone are too vague, as with Bibata's
-  20 variants).
+- [ ] **Gallery follow-ups.** More sources than pling.com. 
 - [ ] **Duplicate versions in the version choice.** Simp1e Cursors (pling.com 1932768)
       has one file per colour scheme and Simp1e-All.tar.xz with all of them again, so
       Install offers 96 versions, each twice. Leave out a version whose cursors are the
       same as another's (compare the images, not the names). The suggestion also picks
       Simp1e-Adw-Dark-Left, a theme drawn for the left hand: prefer one that isn't
       (`Cape.isDrawnLeftHanded`) unless left-handed mode is on.
-- [ ] **More by this author in the gallery.** "by Kaiz" in a theme's details becomes a
-      link, and a card's context menu gets "More by Kaiz": the gallery then shows only
-      that author's themes, with the name and an x to clear it at the top; order and
-      search still apply. pling.com's API filters exactly with `user=<personid>` (checked:
-      `user=Kaiz` gives his 42 themes, `search=Kaiz` 43, one of them by someone else).
-      Under Installed, the search should match the author too: it compares only the name
-      now (`CursorGallery.loadInstalled`), so "corvian" finds nothing there.
 - [ ] **Menu bar extra** for switching capes quickly.
 - [ ] **A cape for light mode and one for dark mode**, switched by the agent when the system
       appearance changes (`AppleInterfaceThemeChangedNotification`). Idea from

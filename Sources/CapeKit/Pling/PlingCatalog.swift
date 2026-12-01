@@ -39,8 +39,10 @@ public enum PlingCatalog {
         }
     }
 
-    /// One page of themes; `page` counts from 0.
-    public static func listURL(search: String = "", sort: Sort = .popular, page: Int = 0) -> URL {
+    /// One page of themes; `page` counts from 0. With `author`, only that person's themes
+    /// (the API's `user`, which matches the name exactly, ignoring case).
+    public static func listURL(search: String = "", sort: Sort = .popular, page: Int = 0,
+                               author: String? = nil) -> URL {
         var components = URLComponents(string: apiBase)!
         components.queryItems = [
             URLQueryItem(name: "categories", value: String(cursorCategory)),
@@ -51,6 +53,9 @@ public enum PlingCatalog {
         ]
         let search = search.trimmingCharacters(in: .whitespacesAndNewlines)
         if !search.isEmpty { components.queryItems?.append(URLQueryItem(name: "search", value: search)) }
+        if let author = author?.trimmingCharacters(in: .whitespacesAndNewlines), !author.isEmpty {
+            components.queryItems?.append(URLQueryItem(name: "user", value: author))
+        }
         return components.url!
     }
 
@@ -209,6 +214,16 @@ public struct PlingTheme: Identifiable, Hashable, Sendable {
             return File(id: number, name: name, url: url, size: kilobytes.flatMap { $0 > 0 ? $0 * 1024 : nil },
                         md5: isMD5 ? md5 : nil)
         }
+    }
+
+    /// Whether the theme fits a search in its name or its author's, as pling.com's own
+    /// search does, and comes from `author` when one is given. For the installed themes,
+    /// which are filtered here rather than by the API.
+    public func matches(search: String, author: String? = nil) -> Bool {
+        if let author, !author.isEmpty, self.author.caseInsensitiveCompare(author) != .orderedSame { return false }
+        let search = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return search.isEmpty || name.localizedCaseInsensitiveContains(search)
+            || self.author.localizedCaseInsensitiveContains(search)
     }
 
     /// The catalogue's image cache serves smaller sizes under another path: 280 × 171
