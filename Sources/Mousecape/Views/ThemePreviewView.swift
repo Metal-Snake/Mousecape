@@ -141,7 +141,7 @@ struct ThemePreviewView: View {
 
     private func summary(of option: ThemeOption) -> String {
         var parts = [String(localized: "\(option.cape.cursors.count) cursors")]
-        if option.cape.isHiDPI { parts.append("HiDPI") }
+        if option.cape.hasSharpImages { parts.append("HiDPI") }
         return parts.joined(separator: " · ")
     }
 

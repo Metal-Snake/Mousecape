@@ -33,7 +33,7 @@ CREATING
       --author <author>      Author (default: your full name)
       --identifier <id>      Cape identifier (default: local.<name>)
       --cape-version <n>     Cape version (default: 1)
-      --hidpi, --no-hidpi    Whether the cape has HiDPI images (default: --hidpi)
+      --hidpi, --no-hidpi    Whether the cape has HiDPI images (default: from the images)
       --hot-spot <x,y>       Hot spot for cursors without their own (default: 0,0)
       --frame-duration <s>   Seconds per frame for animations without their own (default: 0.1)
   The smallest image of a cursor is taken as 1x and gives its size; a sheet as tall as a

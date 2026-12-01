@@ -188,6 +188,9 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- HiDPI from the images: Obsidian, broodwar and both Geared (1x only) no longer show
+  HiDPI, McMojave (1x and 2x) still does; the editor says "Yes, sharp on Retina displays"
+  for McMojave.
 - Geared (opendesktop.org 2358112, six .7z files): Choose Versions… in the details shows
   all six after about 6 seconds; Brass 32x and 64x installed side by side, and the
   download folders were gone afterwards. Before the fix it never finished (dnd-ask holds

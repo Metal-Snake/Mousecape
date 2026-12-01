@@ -484,6 +484,9 @@ final class AppModel {
 
     /// Saves the editor's draft; returns false (and shows why) if it could not be saved.
     func save(_ cape: Cape, from session: EditorSession) -> Bool {
+        // The HiDPI key says what the images are, as the editor shows it.
+        var cape = cape
+        cape.isHiDPI = cape.hasSharpImages
         do {
             selection = try library.save(cape, originalIdentifier: session.originalIdentifier).id
             editorSession = nil

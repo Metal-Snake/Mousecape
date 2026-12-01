@@ -14,15 +14,6 @@ a real Mac.
     when the folder changed, but a big library still stalls. Load the metadata first and
     the images on demand.
 
-- [ ] **"HiDPI" doesn't say whether a cape has sharp images.** It is only the cape's
-      `HiDPI` key: every converted theme gets it (`Cape.converted`), as do new capes and
-      `mousecloak --create` by default, and the engine never reads it. So an old theme
-      with only small images shows as HiDPI in the library and the gallery preview
-      (seen with pling.com theme 999224). Show "HiDPI" only when the arrow (or the first
-      cursor) has images at 2x or more, as `CapeSummary.sharpestScale` already works
-      out; set the key from the images when converting; and drop the editor's "Includes
-      HiDPI images" switch, or make it show the fact rather than set it.
-
 - [ ] **Custom cursors fall back to the system's on a MacBook Neo** (`Mac17,5`, macOS 26),
       reported to MaCursor (issue #30, fixed by PR #47). The custom cursor shows only near
       the screen edges, during screen recording, or at a large pointer size. MaCursor's

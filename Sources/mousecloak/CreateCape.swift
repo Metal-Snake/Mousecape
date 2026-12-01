@@ -51,9 +51,10 @@ func createCape(from inputPath: String, output: String?, options: CreateOptions)
     }
 
     let name = options.name ?? folder.lastPathComponent
-    let cape = Cape(identifier: options.identifier ?? CapeFolder.defaultIdentifier(forName: name),
+    var cape = Cape(identifier: options.identifier ?? CapeFolder.defaultIdentifier(forName: name),
                     name: name, author: options.author ?? NSFullUserName(),
-                    version: options.version ?? 1, isHiDPI: options.isHiDPI ?? true, cursors: cursors)
+                    version: options.version ?? 1, cursors: cursors)
+    cape.isHiDPI = options.isHiDPI ?? cape.hasSharpImages
     guard Cape.isValidIdentifier(cape.identifier) else {
         fail("\(cape.identifier) can't be a cape identifier (it becomes a file name)")
     }

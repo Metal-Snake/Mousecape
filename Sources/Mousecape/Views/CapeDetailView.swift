@@ -87,7 +87,7 @@ struct CapeDetailView: View {
         if !cape.author.isEmpty { parts.append(cape.author) }
         parts.append(String(localized: "Version \(cape.version.formatted())"))
         parts.append(String(localized: "\(cape.cursors.count) cursors"))
-        if cape.isHiDPI { parts.append("HiDPI") }
+        if cape.hasSharpImages { parts.append("HiDPI") }
         return parts.joined(separator: " · ")
     }
 }

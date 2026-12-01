@@ -198,7 +198,11 @@ private struct CapeInfoForm: View {
                 TextField("Name", text: $cape.name)
                 TextField("Author", text: $cape.author)
                 TextField("Version", value: $cape.version, format: .number)
-                Toggle("Includes HiDPI images", isOn: $cape.isHiDPI)
+                // A fact of the images, not a setting: the arrow (or first cursor) at 2x or more.
+                LabeledContent("HiDPI images") {
+                    Text(cape.hasSharpImages ? "Yes, sharp on Retina displays" : "No, soft on Retina displays")
+                        .foregroundStyle(.secondary)
+                }
             }
             Section {
                 LabeledContent("Identifier") {

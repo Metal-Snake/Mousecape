@@ -386,8 +386,10 @@ extension Cape {
 
     /// A cape converted from a theme: identifier `local.<kind>.<name slug>`.
     static func converted(kind: String, name: String, author: String, cursors: [CapeCursor]) -> Cape {
-        Cape(identifier: "local.\(kind).\(slug(name, otherwise: "theme"))",
-             name: name, author: author, version: 1, isHiDPI: true, cursors: cursors)
+        var cape = Cape(identifier: "local.\(kind).\(slug(name, otherwise: "theme"))",
+                        name: name, author: author, version: 1, cursors: cursors)
+        cape.isHiDPI = cape.hasSharpImages
+        return cape
     }
 
     /// System cursors this cape does not replace yet, in display order. Not core cursors 0

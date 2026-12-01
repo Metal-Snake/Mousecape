@@ -35,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "HiDPI" in the library and the gallery preview now means that the cape has images
+  sharp on Retina displays (the arrow at 2x or more). Before, every converted theme was
+  called HiDPI, also old ones with small images only. Converting and saving set the
+  cape's HiDPI key from the images, and the editor shows it as a fact instead of a
+  switch that changed nothing. `mousecloak --create` also takes it from the images,
+  unless `--hidpi` or `--no-hidpi` says otherwise.
 - Installing Geared from the gallery downloaded its files and then never finished, while
   the app's memory ran full: a frame that is held for 23 days, as some themes do to play
   once and stop, was expanded into billions of frames. Such a frame now lasts 2 seconds,

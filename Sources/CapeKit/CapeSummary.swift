@@ -81,3 +81,11 @@ public struct CapeSummary: Equatable, Sendable {
         return result
     }
 }
+
+extension Cape {
+    /// Whether the cape has images sharp on a Retina display: the arrow (or the first
+    /// cursor) at 2x or more. The cape's `HiDPI` key doesn't say so: converted themes and
+    /// new capes used to get it regardless, and the engine never reads it. What the
+    /// library shows as "HiDPI", and what the key is set to when converting and saving.
+    public var hasSharpImages: Bool { CapeSummary(self).sharpestScale >= 2 }
+}

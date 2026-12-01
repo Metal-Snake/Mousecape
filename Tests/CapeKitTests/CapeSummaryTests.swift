@@ -41,3 +41,21 @@ private func cape(arrow points: Int, scale: Int, extra: Int = 0) -> Cape {
     #expect(CapeSummary.differences(among: [regular, sharp]) == [.cursorCount, .sharpness, .animation])
     #expect(CapeSummary.differences(among: [sharp, sharper]).isEmpty)        // 2x and 5x both look sharp
 }
+
+/// "HiDPI" is what the images are, whatever the cape's key says.
+@Test func tellsSharpImagesFromTheImages() {
+    var soft = cape(arrow: 24, scale: 1)
+    soft.isHiDPI = true
+    #expect(!soft.hasSharpImages)
+    var sharp = cape(arrow: 24, scale: 2)
+    sharp.isHiDPI = false
+    #expect(sharp.hasSharpImages)
+    #expect(Cape(identifier: "local.empty", name: "E", author: "").hasSharpImages == false)
+}
+
+/// A converted theme gets the key from its images.
+@Test func convertedCapesSetTheKeyFromTheImages() {
+    let arrow = cape(arrow: 24, scale: 1).cursors
+    #expect(!Cape.converted(kind: "xcursor", name: "Soft", author: "", cursors: arrow).isHiDPI)
+    #expect(Cape.converted(kind: "xcursor", name: "Sharp", author: "", cursors: cape(arrow: 24, scale: 2).cursors).isHiDPI)
+}
