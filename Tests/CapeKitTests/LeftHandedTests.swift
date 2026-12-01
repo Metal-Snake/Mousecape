@@ -161,3 +161,62 @@ private func cursor(_ identifier: String, hotSpot: CGPoint = CGPoint(x: 1, y: 1)
     cape.cursors[0].hotSpot = CGPoint(x: 14, y: 1)
     #expect(cape.leftHanded(cape.cursors[0]) == cape.cursors[0])
 }
+
+/// A sheet of `frames` frames, each with a different column filled, so their order shows.
+private func steppedSheet(side: Int, frames: Int) -> Data {
+    pngImage(width: side, height: side * frames) { context in
+        context.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+        for frame in 0..<frames {
+            // Drawing counts from the bottom; frame 0 is the top one.
+            let y = (frames - 1 - frame) * side
+            context.fill(CGRect(x: frame * 3, y: y, width: 2, height: side))
+        }
+    }
+}
+
+/// The frames of a sheet as PNGs, to compare their order.
+private func framePNGs(_ sheet: Data, count: Int) throws -> [Data] {
+    let image = try #require(CursorSheet.decode(sheet))
+    return CursorSheet.frames(of: image, count: count).compactMap(CursorSheet.png)
+}
+
+/// Mirrored, an animation plays backwards unless the cursor says not to; its durations
+/// turn with it.
+@Test func mirroredAnimationsPlayBackwards() throws {
+    var wait = CapeCursor(identifier: "com.apple.cursor.4", frameCount: 3, frameDurations: [0.1, 0.2, 0.3],
+                          hotSpot: CGPoint(x: 1, y: 1), size: CGSize(width: 16, height: 16),
+                          representations: [steppedSheet(side: 16, frames: 3)])
+    #expect(wait.reversesWhenMirrored)
+    let backwards = try #require(wait.leftHanded(as: .mirrored))
+    wait.reverseWhenMirrored = false
+    #expect(!wait.reversesWhenMirrored)
+    let forwards = try #require(wait.leftHanded(as: .mirrored))
+    #expect(try framePNGs(backwards.representations[0], count: 3)
+            == framePNGs(forwards.representations[0], count: 3).reversed())
+    #expect(backwards.frameDurations == [0.3, 0.2, 0.1])
+    #expect(forwards.frameDurations == [0.1, 0.2, 0.3])
+    // A still cursor has nothing to reverse.
+    let arrow = CapeCursor(identifier: "com.apple.coregraphics.Arrow", size: CGSize(width: 16, height: 16),
+                           representations: [steppedSheet(side: 16, frames: 1)])
+    #expect(!arrow.reversesWhenMirrored)
+}
+
+/// A variant without a say takes its base's, as the engine does; the key is saved and
+/// shows in a diff.
+@Test func reverseSettingTravels() throws {
+    var base = CapeCursor(identifier: "com.apple.coregraphics.Arrow", frameCount: 2, size: CGSize(width: 16, height: 16),
+                          representations: [steppedSheet(side: 16, frames: 2)])
+    base.reverseWhenMirrored = false
+    let variant = CapeCursor(identifier: "com.apple.coregraphics.ArrowS", frameCount: 2, size: CGSize(width: 16, height: 16),
+                             representations: [steppedSheet(side: 16, frames: 2)])
+    let cape = Cape(identifier: "test", name: "T", author: "", cursors: [base, variant])
+    let shown = try #require(cape.leftHanded(variant))
+    let plain = try #require(variant.leftHanded(as: .mirrored))
+    #expect(try framePNGs(shown.representations[0], count: 2) != framePNGs(plain.representations[0], count: 2))
+    #expect(shown.reverseWhenMirrored == false)
+
+    let read = try Cape(propertyListData: cape.propertyListData())
+    #expect(read.cursors.first { $0.identifier == base.identifier }?.reverseWhenMirrored == false)
+    #expect(read.cursors.first { $0.identifier == variant.identifier }?.reverseWhenMirrored == nil)
+    #expect(CapeDiff.CursorChange.reverseWhenMirrored(from: nil, to: false).description == "Backwards when mirrored On → Off")
+}

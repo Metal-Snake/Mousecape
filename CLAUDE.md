@@ -93,6 +93,7 @@ checks that they agree. If you change one side, change the other in the same com
 - the frame limit with long animations: `MCFrameLimit` / `MCPixelsPerFrame` ↔
   `CapeCursor.frameLimit(pixelsPerFrame:longAnimations:)` / `pixelsPerFrame`
 - core cursors 0 and 1 as the arrow and the I-beam: `MCBaseCursorForCoreAlias` ↔ `CursorNames.coreAliases`
+- a mirrored animation played backwards: `MCReversesWhenMirrored` ↔ `CapeCursor.reversesWhenMirrored`
 - a cape drawn for the left hand (its arrow's hot spot): `MCHotSpotIsLeftHanded` /
   `MCCapeIsDrawnLeftHanded` ↔ `CapeCursor.pointsLikeLeftHandedArrow` / `Cape.isDrawnLeftHanded`
 

@@ -76,6 +76,8 @@ extern const NSString *MCCursorDictionaryMirrorForLeftHandedKey;
 extern const NSString *MCCursorDictionaryLeftHandedRepresentationsKey;
 extern const NSString *MCCursorDictionaryLeftHandedHotSpotXKey;
 extern const NSString *MCCursorDictionaryLeftHandedHotSpotYKey;
+// Whether a mirrored animation plays backwards (default yes); see MCReversesWhenMirrored.
+extern const NSString *MCCursorDictionaryReverseWhenMirroredKey;
 //extern const NSString *MCCursorDictionaryRepeatCountKey;
 extern const NSString *MCCursorDictionaryHotSpotXKey;
 extern const NSString *MCCursorDictionaryHotSpotYKey;
@@ -104,6 +106,11 @@ extern BOOL MCHotSpotIsLeftHanded(double x, double y, double width, double heigh
 // Whether a cape (its Cursors dictionary) is drawn for the left hand: its arrow points to
 // the top right. Left-handed mode doesn't mirror such a cape unless a cursor asks for it.
 extern BOOL MCCapeIsDrawnLeftHanded(NSDictionary *cursors);
+// Whether a cursor that left-handed mode mirrors plays its animation backwards: mirroring
+// turns a spinning wait cursor the other way, and backwards turns it right again. Yes for
+// every animated cursor unless its ReverseWhenMirrored is NO. The same rule as
+// CapeCursor.reversesWhenMirrored in CapeKit.
+extern BOOL MCReversesWhenMirrored(NSDictionary *cursor);
 // Whether a cape or cursor identifier is safe as a file name (identifiers come from cape
 // files and become paths): not empty, no "/", ":" or "\\", no control characters, no
 // leading dot or tilde. The same rule as Cape.isValidIdentifier in CapeKit.

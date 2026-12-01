@@ -270,9 +270,25 @@ BOOL applyCapeForIdentifier(NSDictionary *cursor, NSString *identifier, BOOL res
     NSArray *sheets = images;
     NSUInteger count = frameCount.unsignedIntegerValue;
     CGFloat duration = frameDuration.doubleValue;
+    NSArray *durations = cursor[MCCursorDictionaryFrameDurationsKey];
+    // Mirrored, an animation runs the other way (a spinner turns back); played backwards
+    // it looks right again. The cape can switch this off per cursor.
+    if (mirror && count > 1 && MCReversesWhenMirrored(cursor)) {
+        NSUInteger *backwards = malloc(count * sizeof(NSUInteger));
+        for (NSUInteger k = 0; k < count; k++)
+            backwards[k] = count - 1 - k;
+        NSArray *reversed = sheetsWithFrames(images, count, backwards, count);
+        free(backwards);
+        if (reversed) {
+            MMLog("Playing %s backwards, as it is mirrored", identifier.UTF8String);
+            images = [[reversed mutableCopy] autorelease];
+            sheets = images;
+            if ([durations isKindOfClass:[NSArray class]])
+                durations = durations.reverseObjectEnumerator.allObjects;
+        }
+    }
     // Frames with their own durations: the window server takes one duration for all, so
     // pick the frames by time instead of keeping every n-th one at the average.
-    NSArray *durations = cursor[MCCursorDictionaryFrameDurationsKey];
     if (!restore && [durations isKindOfClass:[NSArray class]] && durations.count == count && count > 1) {
         // As many frames as a cursor with these images may have, so the timing is exact
         // more often.
@@ -354,6 +370,8 @@ BOOL applyCape(NSDictionary *dictionary) {
                 NSMutableDictionary *inherited = [[cape mutableCopy] autorelease];
                 if (baseCape[MCCursorDictionaryMirrorForLeftHandedKey])
                     inherited[MCCursorDictionaryMirrorForLeftHandedKey] = baseCape[MCCursorDictionaryMirrorForLeftHandedKey];
+                if (baseCape[MCCursorDictionaryReverseWhenMirroredKey] && !cape[MCCursorDictionaryReverseWhenMirroredKey])
+                    inherited[MCCursorDictionaryReverseWhenMirroredKey] = baseCape[MCCursorDictionaryReverseWhenMirroredKey];
                 cape = inherited;
             }
             MMLog("Hooking for %s", key.UTF8String);

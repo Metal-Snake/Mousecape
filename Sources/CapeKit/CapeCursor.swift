@@ -32,6 +32,9 @@ public struct CapeCursor: Identifiable, Equatable, Sendable {
     /// pointer list decide (`CursorNames.isPointer`). Ignored when the cursor has its own
     /// left-handed images.
     public var mirrorForLeftHanded: Bool?
+    /// Left-handed mode, when it mirrors this cursor: false keeps the animation's order,
+    /// nil or true plays it backwards (`reversesWhenMirrored`).
+    public var reverseWhenMirrored: Bool?
     /// Images to show in left-handed mode instead of mirroring, one per scale like
     /// `representations` (same size and frames). Empty when the cursor has none.
     public var leftHandedRepresentations: [Data] = []
@@ -80,6 +83,7 @@ public struct CapeCursor: Identifiable, Equatable, Sendable {
                   size: CGSize(width: width, height: height),
                   representations: reps)
         mirrorForLeftHanded = (dict[Key.mirrorForLeftHanded] as? NSNumber)?.boolValue
+        reverseWhenMirrored = (dict[Key.reverseWhenMirrored] as? NSNumber)?.boolValue
         leftHandedRepresentations = dict[Key.leftHandedRepresentations] as? [Data] ?? []
         if let x = number(Key.leftHandedHotSpotX), let y = number(Key.leftHandedHotSpotY) {
             leftHandedHotSpot = CGPoint(x: x, y: y)
@@ -99,6 +103,7 @@ public struct CapeCursor: Identifiable, Equatable, Sendable {
         ]
         if let frameDurations { dict[Key.frameDurations] = frameDurations }
         if let mirrorForLeftHanded { dict[Key.mirrorForLeftHanded] = mirrorForLeftHanded }
+        if let reverseWhenMirrored { dict[Key.reverseWhenMirrored] = reverseWhenMirrored }
         if !leftHandedRepresentations.isEmpty {
             dict[Key.leftHandedRepresentations] = leftHandedRepresentations
             if let leftHandedHotSpot {
@@ -151,11 +156,12 @@ public struct CapeCursor: Identifiable, Equatable, Sendable {
         static let pointsHigh = "PointsHigh"
         static let representations = "Representations"
         static let mirrorForLeftHanded = "MirrorForLeftHanded"
+        static let reverseWhenMirrored = "ReverseWhenMirrored"
         static let leftHandedRepresentations = "LeftHandedRepresentations"
         static let leftHandedHotSpotX = "LeftHandedHotSpotX"
         static let leftHandedHotSpotY = "LeftHandedHotSpotY"
         static let all: Set<String> = [frameCount, frameDuration, frameDurations, hotSpotX, hotSpotY, pointsWide,
-                                       pointsHigh, representations, mirrorForLeftHanded, leftHandedRepresentations,
+                                       pointsHigh, representations, mirrorForLeftHanded, reverseWhenMirrored, leftHandedRepresentations,
                                        leftHandedHotSpotX, leftHandedHotSpotY]
     }
 }

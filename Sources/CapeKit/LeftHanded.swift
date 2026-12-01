@@ -74,6 +74,11 @@ extension CapeCursor {
         CGPoint(x: size.width - hotSpot.x - 1, y: hotSpot.y)
     }
 
+    /// Whether mirroring plays the animation backwards: mirrored, a spinner turns the
+    /// other way, and backwards it turns right again. Every animated cursor unless
+    /// `reverseWhenMirrored` is false. The same rule as `MCReversesWhenMirrored`.
+    public var reversesWhenMirrored: Bool { isAnimated && reverseWhenMirrored != false }
+
     /// The representations flipped horizontally (every frame mirrored in place); nil if an
     /// image can't be read.
     public func mirroredRepresentations() -> [Data]? {
@@ -114,6 +119,12 @@ extension CapeCursor {
             guard let mirrored = mirroredRepresentations() else { return nil }
             copy.representations = mirrored
             copy.hotSpot = mirroredHotSpot
+            if reversesWhenMirrored {
+                guard let backwards = CursorSheet.rebuild(mirrored, frameCount: frameCount, { $0.reversed() })
+                else { return nil }
+                copy.representations = backwards
+                copy.frameDurations = frameDurations?.reversed()
+            }
             return copy
         }
     }
@@ -155,7 +166,12 @@ extension Cape {
     /// A cursor of this cape as left-handed mode shows it, by the engine's rules
     /// (`leftHandedLook(of:)`); nil if mirroring fails. For showing capes as applied.
     public func leftHanded(_ cursor: CapeCursor) -> CapeCursor? {
-        cursor.leftHanded(as: leftHandedLook(of: cursor))
+        var cursor = cursor
+        // A variant without a say takes its base's, as in the engine.
+        if cursor.reverseWhenMirrored == nil, let base = CursorNames.baseOfVariant(cursor.identifier) {
+            cursor.reverseWhenMirrored = cursors.first { $0.identifier == base }?.reverseWhenMirrored
+        }
+        return cursor.leftHanded(as: leftHandedLook(of: cursor))
     }
 
     public func leftHandedLook(of cursor: CapeCursor) -> CapeCursor.LeftHandedLook {

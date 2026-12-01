@@ -277,6 +277,14 @@ struct CursorEditorView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            // Only where it does something: an animation that left-handed mode mirrors.
+            if cursor.isAnimated && cursor.leftHandedLook(inLeftHandedCape: inLeftHandedCape) == .mirrored {
+                Toggle("Play the animation backwards when mirrored", isOn: reverseWhenMirrored)
+                Text("Mirrored, a spinning cursor turns the other way; played backwards it turns as drawn again. Turn this off where backwards looks wrong.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if cursor.hasOwnLeftHandedImages {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(CapeCursor.standardScales, id: \.self) { scale in
@@ -301,6 +309,12 @@ struct CursorEditorView: View {
                 .fixedSize()
             }
         }
+    }
+
+    /// On by default: stored only when turned off.
+    private var reverseWhenMirrored: Binding<Bool> {
+        Binding(get: { cursor.reverseWhenMirrored != false },
+                set: { cursor.reverseWhenMirrored = $0 ? nil : false })
     }
 
     private var leftHandedExplanation: String {

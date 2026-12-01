@@ -20,6 +20,7 @@ public struct CapeDiff: Equatable, Sendable {
         case size(from: CGSize, to: CGSize)
         /// The left-handed setting: nil is Automatic, true Mirror, false Don't Mirror.
         case leftHandedMirroring(from: Bool?, to: Bool?)
+        case reverseWhenMirrored(from: Bool?, to: Bool?)
         case leftHandedImages
         case leftHandedHotSpot(from: CGPoint?, to: CGPoint?)
 
@@ -39,6 +40,8 @@ public struct CapeDiff: Equatable, Sendable {
                 String(localized: "Size \(Self.size(a)) → \(Self.size(b)) pt")
             case .leftHandedMirroring(let a, let b):
                 String(localized: "Left-handed \(Self.mirroring(a)) → \(Self.mirroring(b))")
+            case .reverseWhenMirrored(let a, let b):
+                String(localized: "Backwards when mirrored \(a == false ? "Off" : "On") → \(b == false ? "Off" : "On")")
             case .leftHandedImages:
                 String(localized: "Left-handed images changed")
             case .leftHandedHotSpot(let a, let b):
@@ -134,6 +137,9 @@ public struct CapeDiff: Equatable, Sendable {
         if a.representations != b.representations { changes.append(.images) }
         if a.mirrorForLeftHanded != b.mirrorForLeftHanded {
             changes.append(.leftHandedMirroring(from: a.mirrorForLeftHanded, to: b.mirrorForLeftHanded))
+        }
+        if a.reverseWhenMirrored != b.reverseWhenMirrored {
+            changes.append(.reverseWhenMirrored(from: a.reverseWhenMirrored, to: b.reverseWhenMirrored))
         }
         if a.leftHandedRepresentations != b.leftHandedRepresentations { changes.append(.leftHandedImages) }
         if a.leftHandedHotSpot != b.leftHandedHotSpot {

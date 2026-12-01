@@ -159,7 +159,8 @@ extension CapeCursor {
             fields.append(.frames)
         }
         if representations != old.representations { fields.append(.images) }
-        if mirrorForLeftHanded != old.mirrorForLeftHanded || leftHandedRepresentations != old.leftHandedRepresentations
+        if mirrorForLeftHanded != old.mirrorForLeftHanded || reverseWhenMirrored != old.reverseWhenMirrored
+            || leftHandedRepresentations != old.leftHandedRepresentations
             || leftHandedHotSpot != old.leftHandedHotSpot {
             fields.append(.leftHanded)
         }

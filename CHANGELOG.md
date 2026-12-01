@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- In left-handed mode, a mirrored animation plays backwards, so a spinning cursor still
+  turns the way it was drawn. **Play the animation backwards when mirrored** in the
+  editor turns it off for a cursor where backwards looks wrong (`ReverseWhenMirrored`,
+  a new optional key the original Mousecape ignores). The library and the gallery
+  preview show it the same way.
+
 ## [3.8.0] - 2026-12-01
 
 ### Added

@@ -188,6 +188,10 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   them closes the details and an unchanged editor; an editor with a change stays open,
   and closes again once the change is taken back. A click in the title bar leaves the
   sheet open.
+- Mirrored animations backwards (left-handed mode, Obsidian applied with mousecloak -a):
+  the log says "Playing com.apple.cursor.4 backwards" and the same for Wait; no errors.
+  Not yet looked at on screen whether the spinner now turns the drawn way, nor the
+  editor switch with a real cape.
 - Gallery order: Newest chosen, the app quit and opened again: the gallery opens with
   Newest, the cards show the dates added.
 - Selection after Move to Trash: Geared Brass 64x (third) → McMojave Cursors selected;

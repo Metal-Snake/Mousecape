@@ -81,3 +81,14 @@ func frameLimitMatchesEngine(pixelsPerFrame: Int, longAnimations: Bool) {
     #expect(Int(MCFrameLimit(UInt(pixelsPerFrame), longAnimations))
             == CapeCursor.frameLimit(pixelsPerFrame: pixelsPerFrame, longAnimations: longAnimations))
 }
+
+/// Whether a mirrored animation plays backwards: every animated cursor unless it says no.
+@Test(arguments: [(1, nil), (1, true), (3, nil), (3, true), (3, false), (2, false)] as [(Int, Bool?)])
+func reverseRuleMatchesEngine(frames: Int, flag: Bool?) {
+    var cursor = CapeCursor(identifier: "com.apple.cursor.4", frameCount: frames, size: CGSize(width: 16, height: 16),
+                            representations: [])
+    cursor.reverseWhenMirrored = flag
+    let cape = Cape(identifier: "test", name: "T", author: "", cursors: [cursor])
+    let dict = (cape.propertyList["Cursors"] as? [String: Any])?[cursor.identifier] as? [String: Any] ?? [:]
+    #expect(MCReversesWhenMirrored(dict) == cursor.reversesWhenMirrored)
+}

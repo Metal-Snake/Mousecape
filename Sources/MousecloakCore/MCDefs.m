@@ -50,6 +50,7 @@ const NSString *MCCursorDictionaryMirrorForLeftHandedKey        = @"MirrorForLef
 const NSString *MCCursorDictionaryLeftHandedRepresentationsKey  = @"LeftHandedRepresentations";
 const NSString *MCCursorDictionaryLeftHandedHotSpotXKey         = @"LeftHandedHotSpotX";
 const NSString *MCCursorDictionaryLeftHandedHotSpotYKey         = @"LeftHandedHotSpotY";
+const NSString *MCCursorDictionaryReverseWhenMirroredKey        = @"ReverseWhenMirrored";
 //const NSString *MCCursorDictionaryRepeatCountKey     = @"RepeatCount";
 const NSString *MCCursorDictionaryHotSpotXKey        = @"HotSpotX";
 const NSString *MCCursorDictionaryHotSpotYKey        = @"HotSpotY";
@@ -338,6 +339,13 @@ BOOL MCCapeIsDrawnLeftHanded(NSDictionary *cursors) {
             return NO;
     }
     return MCHotSpotIsLeftHanded(x.doubleValue, y.doubleValue, width.doubleValue, height.doubleValue);
+}
+
+BOOL MCReversesWhenMirrored(NSDictionary *cursor) {
+    NSNumber *frames = cursor[MCCursorDictionaryFrameCountKey];
+    NSNumber *flag = cursor[MCCursorDictionaryReverseWhenMirroredKey];
+    BOOL animated = [frames isKindOfClass:[NSNumber class]] && frames.unsignedIntegerValue > 1;
+    return animated && !([flag isKindOfClass:[NSNumber class]] && !flag.boolValue);
 }
 
 BOOL MCCursorIsPointer(NSString *identifier) {
