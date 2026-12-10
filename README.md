@@ -4,9 +4,10 @@ Mousecape
 A free cursor manager for macOS, built on the private, nonintrusive CoreGraphics APIs
 that macOS itself uses to register the system cursors.
 
-This is a modernized fork of [Alex Zielenski's Mousecape](https://github.com/alexzielenski/Mousecape):
-the original cursor engine is kept and fixed where it broke on current macOS, the app
-around it is rewritten in SwiftUI.
+This is a modernized fork of
+[Alex Zielenski's Mousecape](https://github.com/alexzielenski/Mousecape): the original
+cursor engine is kept and fixed where it broke on current macOS, the app around it is
+rewritten in SwiftUI.
 
 - macOS 14 Sonoma or later, Apple silicon only; tested on macOS 15.6 and 27.0.1
   ([TESTING.md](TESTING.md))
@@ -73,9 +74,9 @@ A set of cursors is called a cape. Each cape holds many cursors, each at several
 the Arrow may come at 1x, 2x, 5x and 10x, the Wait cursor at 1x and 2x.
 
 An example cape is included: [Examples/com.maxrudberg.svanslosbluehazard.cape](Examples/com.maxrudberg.svanslosbluehazard.cape),
-a remake of [Max Rudberg's](http://maxrudberg.com/) Svanslös cursors, generously crafted by
-Max. Your library lives in `~/Library/Application Support/Mousecape/capes`, the same
-folder the original app used.
+a remake of [Max Rudberg's](http://maxrudberg.com/) Svanslös cursors, made by Max himself.
+Your library lives in `~/Library/Application Support/Mousecape/capes`, the same folder
+the original app used.
 
 ### Importing
 
@@ -94,8 +95,9 @@ reads:
 Themes can also come as archives (`.zip`, `.7z`, `.rar`, `.tar.gz`, `.tar.xz`, …); they
 are unpacked with the system's own tools. When an archive holds several versions of a
 theme (Regular, Large, Extra-Large), Mousecape asks which ones to import and shows how
-they differ. Converted cursors are sized to match macOS and lose their empty margins. Importing a cape that is already in your library asks whether
-to replace it or keep both.
+they differ. Converted cursors are sized to match macOS and lose their empty margins.
+Importing a cape that is already in your library asks whether to replace it or keep
+both.
 
 [EXAMPLES.md](EXAMPLES.md) lists places to find capes and cursor themes.
 
@@ -103,12 +105,13 @@ to replace it or keep both.
 
 **File → Browse Cursor Themes Online…** (⇧⌘O, or the globe in the toolbar) shows the
 cursor themes on [opendesktop.org](https://www.opendesktop.org), the catalogue behind
-gnome-look.org and store.kde.org, about 1,200 of them. Search them, sort them by downloads, date added,
-last change, rating or name (the gallery keeps the order you chose; ⌘F jumps to the search field on macOS 15 and later); each
-theme shows the value you sort by. Double-click one to install it; click it for its
-previews, description, files, rating and licence. Click the author's name there, or
-choose **More by …** in a theme's context menu, to see all themes by that author; the
-x next to the name at the top shows everyone's again.
+gnome-look.org and store.kde.org, about 1,200 of them. Search them and sort them by
+downloads, date added, last change, rating or name; each theme shows the value you sort
+by, and the gallery keeps the order you chose. ⌘F jumps to the search field on macOS 15
+and later. Double-click a theme to install it; click it for its previews, description,
+files, rating and licence. Click the author's name there, or choose **More by …** in a
+theme's context menu, to see all themes by that author; the x next to the name at the
+top shows everyone's again.
 
 The pictures on opendesktop.org don't always show the cursors. **Preview…** (in a theme's
 context menu, or next to each file in its details) downloads the theme and shows every
@@ -127,12 +130,13 @@ With several versions, a menu switches between them; **Install** takes the one s
 
 Many themes come in several versions: a Linux and a Windows file, or one archive with a
 Regular, a Large and an Extra-Large version. Mousecape then downloads them all and asks
-which ones you want (also **Choose Versions…** in the details): tick more than one to install them side by side, each as a cape of
-its own. Versions of the same name get what tells them apart added to their name. It shows how they differ: a few cursors of each at their real size,
-and how many cursors each has, how large and how sharp they are and which are animated,
-with what differs in bold. It suggests the version with the most cursors, then the
-sharpest, then the one closest to the regular size. A cape remembers its version, so an
-update brings the same one.
+which ones you want; **Choose Versions…** in the details does the same. Tick more than
+one to install them side by side, each as a cape of its own; versions with the same name
+get what tells them apart added to it. For each version the choice shows a few cursors at
+their real size, how many cursors it has, how large and how sharp they are and which are
+animated, with what differs in bold. It suggests the version with the most cursors, then
+the sharpest, then the one closest to the regular size. A cape remembers its version, so
+an update brings the same one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gallery-choice-dark.png">
@@ -144,34 +148,35 @@ library. When the author uploads a new version, the mark says **Update Available
 double-click the theme to see, cursor by cursor, what the update changes before you take
 it. **Installed** at the top shows only these themes. An update keeps the cape's name
 and place; its previous state stays in the cape's history. A cape installed from here
-remembers where it came from (its page shows "From opendesktop.org"), also when you copy it to
-another Mac or give it away. Most are Linux themes, which Mousecape converts on import
-like any other. The themes are made by others: check a theme's licence before you share
-or change it.
+remembers where it came from (its page shows "From opendesktop.org"), also when you copy
+it to another Mac or give it away. Most are Linux themes, which Mousecape converts on
+import like any other. The themes are made by others: check a theme's licence before you
+share or change it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gallery-update-dark.png">
   <img alt="Update Bibata Modern Classic: the Arrow's hot spot changes and the Crosshair and Crosshair 2 cursors are added; Cancel and Update buttons" src="docs/screenshots/gallery-update-light.png">
 </picture>
 
-<sub>The gallery screenshots show Bibata themes by Kaiz (ful1e5) and others from opendesktop.org,
-under GPL-3.0 and CC0. For the update, the installed copy was changed by hand so that there
-is something to compare.</sub>
+<sub>The gallery screenshots show Bibata themes by Kaiz (ful1e5) and others from
+opendesktop.org, under GPL-3.0 and CC0. For the update, the installed copy was changed
+by hand so that there is something to compare.</sub>
 
 Mousecape goes online only while this window is open. It asks the catalogue's public API
 at api.pling.com (pling.com is the same catalogue, and this is the API KDE uses for "Get
-New Stuff") for the list and the files, sends no data about you, and keeps no cookies. Downloads must come over HTTPS, are limited in size and checked
-against their checksum, and are imported as untrusted like any other file. Themes that
-the catalogue keeps out of apps are not shown.
+New Stuff") for the list and the files, sends no data about you, and keeps no cookies.
+Downloads must come over HTTPS, are limited in size and checked against their checksum,
+and are imported as untrusted like any other file. Themes that the catalogue keeps out
+of apps are not shown.
 
 ### Applying and checking
 
-Select a cape and click **Apply** (⌘↩), or double-click it; **Cape → Reset to Default Cursors** (⇧⌘R) brings
-the macOS cursors back. When Mousecape starts, it applies the cape marked as applied
-again, in case the cursors on screen have changed since. A cape with problems gets a badge in the sidebar, and its page
-says what happens to which cursor: an animation with more frames than Mousecape can
-apply (usually 256) is reduced; a cursor whose images don't fit is flagged. Click a
-line to open that cursor in the editor.
+Select a cape and click **Apply** (⌘↩), or double-click it. **Cape → Reset to Default
+Cursors** (⇧⌘R) brings the macOS cursors back. When Mousecape starts, it applies the cape
+marked as applied again, in case the cursors on screen have changed since. A cape with
+problems gets a badge in the sidebar, and its page says what happens to which cursor: an
+animation with more frames than Mousecape can apply (usually 256) is reduced; a cursor
+whose images don't fit is flagged. Click a line to open that cursor in the editor.
 
 Reset brings back the cursors that were on screen before Mousecape applied a cape, which
 are normally the macOS cursors. If another cursor tool had changed them before, reset
@@ -201,10 +206,11 @@ top. Mousecape walks down the image one frame at a time, each frame the cursor's
 Mousecape applies up to 256 frames, fewer for very large images. macOS's own call for
 cursors takes only 24; Mousecape goes past it (tested on macOS 15 and 27) and, if that
 ever fails on a new macOS version, reduces longer animations to 24 frames as before.
-**Choose…** next to the frame count picks which frames to keep (every n-th, spread evenly, the first ones, or your own pick), with the original and
-the result playing side by side. Animations imported from Windows or Linux whose frames
-last differently long keep each frame's duration; they are picked **By Time** when
-applied, so the timing stays.
+**Choose…** next to the frame count picks which frames to keep (every n-th, spread
+evenly, the first ones, or your own pick), with the original and the result playing side
+by side. Animations imported from Windows or Linux whose frames last differently long
+keep each frame's duration; they are picked **By Time** when applied, so the timing
+stays.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/frames-dark.png">
@@ -215,13 +221,15 @@ applied, so the timing stays.
 
 By default, left-handed mode mirrors the pointers (arrow, hands, busy and the like) and
 leaves the rest. A cape drawn for the left hand already, with an arrow that points to the
-top right, is left as it is: mirroring would make it right-handed again. Each cursor can say otherwise under **Left-handed mode** in the editor:
-**Mirror**, **Don't Mirror**, or **Own Images**, its own left-handed artwork with its own
-hot spot for where a mirrored image looks wrong. A mirrored animation plays backwards, so
-a spinning cursor still turns the way it was drawn; **Play the animation backwards when
-mirrored** in the editor turns that off for a cursor where it looks wrong. The
-**Left-handed** switch under the
-preview shows the result. These settings are saved in the cape, so they travel with it.
+top right, is left as it is, since mirroring would make it right-handed again. Each
+cursor can say otherwise under **Left-handed mode** in the editor: **Mirror**, **Don't
+Mirror**, or **Own Images**, its own left-handed artwork with its own hot spot, for where
+a mirrored image looks wrong.
+
+A mirrored animation plays backwards, so a spinning cursor still turns the way it was
+drawn; **Play the animation backwards when mirrored** turns that off for a cursor where
+backwards looks wrong. The **Left-handed** switch under the preview shows the result.
+These settings are saved in the cape, so they travel with it.
 
 ### History
 
@@ -230,12 +238,15 @@ the last 20, or as many as you set under **Settings → History**, either by num
 100 per cape) or by disk space (10 MB to 1 GB per cape). Older states go to the Trash;
 a lower limit applies to all capes at once, and the newest saved state always stays.
 The limit counts each cape's saved states on their own, without the original; below it,
-Settings shows the cape closest to the limit and the space all histories take. **Cape → History…** (⌘Y) lists them and shows what each save changed:
-by default a state is compared with the one before it (**Previous**), or with any other
-you pick (which cursors changed, and how, side by side). It restores any of them; restoring keeps the current state too.
-Edited capes are marked with a pencil, and **Revert to Original…** brings back the
-imported version. Importing a cape again (or replacing it with another version of its
-theme) makes the import its new original; the states before it stay in the history. The history lives in `~/Library/Application Support/Mousecape/Versions`.
+Settings shows the cape closest to the limit and the space all histories take.
+
+**Cape → History…** (⌘Y) lists the states and shows what each save changed: a state is
+compared with the one before it (**Previous**) by default, or with any other you pick,
+cursor by cursor and side by side. Any state can be restored, and restoring keeps the
+current state too. Edited capes are marked with a pencil, and **Revert to Original…**
+brings back the imported version. Importing a cape again (or replacing it with another
+version of its theme) makes the import its new original; the states before it stay in
+the history. The history lives in `~/Library/Application Support/Mousecape/Versions`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.png">
@@ -282,7 +293,7 @@ To release, move the `[Unreleased]` entries in CHANGELOG.md into a new version s
 commit, and run `Scripts/release.sh`. It tests, builds, tags `vX.Y.Z`, pushes and creates
 the GitHub release with that section as its notes.
 
-`Scripts/cursor-size-probe.swift` measures the size macOS really draws cursors at, and
+`Scripts/cursor-size-probe.swift` measures the size at which macOS draws cursors, and
 `Examples/ArrowS-Test.cape` shows whether a macOS version uses `ArrowS`. Both are for
 testing new macOS versions (see [TESTING.md](TESTING.md)).
 

@@ -10,9 +10,11 @@ a real Mac.
   - Applying runs there, so a large cape can freeze the UI for a moment. SnowGlow-aww
     decodes each cursor's images on all cores into premultiplied BGRA, the window
     server's own layout, before registering them in order: 0.40 s → 0.16 s for 52 cursors.
-  - A library reload parses every cape fully (often several MB each). It happens only
-    when the folder changed, but a big library still stalls. Load the metadata first and
-    the images on demand.
+  - A library reload parses every cape fully (often several MB each). It happens at
+    launch, when the app comes to the front and the folder changed, and after every save,
+    import, gallery install or update, Move to Trash, Undo and Restore, so a big library
+    stalls each time. Load the metadata first and the images on demand, and after a change
+    made in the app read only the cape that changed.
 
 - [ ] **Custom cursors fall back to the system's on a MacBook Neo** (`Mac17,5`, macOS 26),
       reported to MaCursor (issue #30, fixed by PR #47). The custom cursor shows only near
@@ -48,7 +50,6 @@ a real Mac.
       until then, say "Hyprcursor theme" in the details and in the error instead of "no
       cursor theme found". Shares the image list with the xcursorgen importer above.
 
-
 ## Build and release
 
 Apple silicon only, on purpose. Apple's support for Intel Macs ends soon, and fewer of
@@ -60,6 +61,10 @@ there is no x86_64 build.
 
 ## Features and ideas
 
+- [ ] **Backwards when mirrored, for all capes and per cape.** Today only each cursor has
+      the setting (`ReverseWhenMirrored`). Add one in Settings for all capes and one per
+      cape; a cursor's own setting overrides its cape's, and a cape's overrides the one in
+      Settings.
 - [ ] **Localization**, String catalogs (`.xcstrings`) need
       `xcstringstool`, which the Command Line Tools don't include. Use plain
       `Localizable.strings` with SwiftPM resources instead, or compile the catalog on CI.
@@ -94,7 +99,7 @@ there is no x86_64 build.
       27.0.1 that is exactly the set the fork handles today
       ([NOTES.md](NOTES.md#system-cursor-names)). When a future macOS adds more, use this
       list for backup, reset and syncing instead of the fixed one.
-- [ ] **Gallery follow-ups.** More sources than pling.com. 
+- [ ] **Gallery follow-ups.** More sources than opendesktop.org.
 - [ ] **Comments and reviews in the gallery.** The API gives them without logging in:
       `GET https://api.pling.com/ocs/v1/comments/data/1/<theme id>/0?format=json`
       (`&page=`, `&pagesize=`; type 1 is the only one it supports). Each comment has
@@ -109,7 +114,7 @@ there is no x86_64 build.
       fans (the content's `fans` field is empty, `fan/data` and `fan/status` are
       "unknown request") and the number of ratings (only the average `score`, which the
       cards already show).
-- [ ] **Duplicate versions in the version choice.** Simp1e Cursors (pling.com 1932768)
+- [ ] **Duplicate versions in the version choice.** Simp1e Cursors (opendesktop.org 1932768)
       has one file per colour scheme and Simp1e-All.tar.xz with all of them again, so
       Install offers 96 versions, each twice. Leave out a version whose cursors are the
       same as another's (compare the images, not the names). The suggestion also picks
@@ -150,7 +155,7 @@ above is done, or a real problem calls for them.
 - [ ] **Port the engine to Swift**, so the rules that exist twice (CLAUDE.md, "Logic that
       exists twice") exist once. Decided 2026-11-26: only when the benefit is big enough,
       e.g. when the engine needs a larger rework anyway; until then the agreement tests
-      keep both sides in step. A shared C target for just the rules was rejected: the
+      keep both sides in step. A shared C target for only the rules was rejected: the
       rules would move from Swift to C, and CapeKit would need wrappers around pointers.
 
 ## Housekeeping
