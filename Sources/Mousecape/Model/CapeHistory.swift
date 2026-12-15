@@ -186,7 +186,11 @@ struct CapeHistory {
     /// What the histories hold now, to show next to the limit: the limit is per cape and
     /// counts only saved states, so the fullest and the largest history say how close a
     /// cape is to it; the total (originals included) says what all of them take on disk.
-    func usage() -> HistoryUsage {
+    func usage() -> HistoryUsage { Self.usage(in: folder) }
+
+    /// `usage()` for a history folder alone. It needs no `moveToTrash`, a closure that isn't
+    /// `Sendable`, so it can run in a detached task.
+    static func usage(in folder: URL) -> HistoryUsage {
         var usage = HistoryUsage()
         let folders = (try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
