@@ -30,7 +30,8 @@ macOS 27.2.1 (26B131) behaves the same. There the wrapper is
 `_CGSRegisterCursorImages`, called the same way, registers 100, and an arrow with 48
 frames plays them all. The internal call isn't exported, but `dladdr` names it, so a
 program can find it among the calls the exported wrapper makes. Its address and the
-wrapper's code change with each macOS build.
+wrapper's code change with each macOS build. macOS 27.3 (26C62) behaves the same again:
+the public call stops at 24 frames, the internal one registers 100.
 
 The engine uses this (`longanim.m`): it finds the call by name, checks it once per
 process with a test registration of 25 frames on its own connection, and then registers
@@ -65,13 +66,13 @@ more, as no frame is made shorter than that.
 `CGSRemoveRegisteredCursor` takes a flag. With `false`, only the process that registered
 a cursor can remove it; every other process fails silently, though the call reports
 success. With `true`, any process can remove it, whether the process that registered it
-still runs or not (measured on macOS 15.6, 15.8.3 and 27.2.1, with cursors registered with
+still runs or not (measured on macOS 15.6, 15.8.3, 27.2.1 and 27.3, with cursors registered with
 the global flag, as the engine does). The global remove was found by the SnowGlow-aww fork
 of the original.
 
 Names under `com.apple.coregraphics.` are the exception: they can't be removed at all,
 not even by the process that registered them, with either flag (error 1000; measured on
-macOS 15.8.3, also for made-up names in that namespace). So a variant like `ArrowS`, once a
+macOS 15.8.3 and 27.3, also for made-up names in that namespace). So a variant like `ArrowS`, once a
 cape registered it, stays until logout; a reset can only give it the default images.
 
 This shapes how reset works. The engine registers its backups as
@@ -98,7 +99,7 @@ back that tool's cursors. Logging out and in again starts over.
 
 `CGSCursorNameForSystemCursor(i)` returns the window server's names for its own cursors
 (`mousecloak --list` prints them). On macOS 15.6 these are the 9 standard cursors. On
-macOS 27.0.1 they are the same plus `ArrowS` and `IBeamS`. Other names that Cursie lists
+macOS 27.0.1 and 27.3 they are the same plus `ArrowS` and `IBeamS`. Other names that Cursie lists
 (`CopyDrag`, `ResizeUp`, …) don't exist on either version.
 
 ## Cursor names
@@ -115,6 +116,13 @@ cursor N by registering an image as `com.apple.cursor.N`; a reset brings all of 
 at once (`CoreCursorUnregisterAll`). Core cursors 0 and 1 are the arrow and the I-beam,
 with no PDF of their own. Whether any app asks for them by number is unknown; MaCursor
 registers its arrow and I-beam under those numbers too, and Mousecape does the same.
+
+On macOS 27 the `cursors` folder has a subfolder `macos27` with new versions of the
+pointing hand, the open hand and the closed hand (the glove with lines on the palm),
+each with a hot spot one point further up and left than the old PDF beside it. macOS
+draws core cursors 11, 12 and 13 from these (checked on 27.3 by their hot spots). This
+changes nothing for a cape: registering `com.apple.cursor.N` replaces whichever image
+macOS would draw.
 
 ## Cursor size
 

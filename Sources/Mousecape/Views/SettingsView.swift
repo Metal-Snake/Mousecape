@@ -152,9 +152,9 @@ private struct HistorySettings: View {
 
     /// Looks through the history's files away from the main thread: a big library has many.
     private func measure() {
-        let history = library.history
+        let folder = library.history.folder
         Task {
-            usage = await Task.detached { history.usage() }.value
+            usage = await Task.detached { CapeHistory.usage(in: folder) }.value
         }
     }
 
