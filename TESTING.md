@@ -56,6 +56,18 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   `Scripts/frame-limit-test.sh` there and run the script in Terminal; it writes
   `frame-limit-report-<build>.txt` next to itself.
 
+**On macOS 27.3 (26C62):**
+
+- The frame limit (`Scripts/frame-limit-probe.m`): unchanged, the public call refuses 25
+  frames or more, the internal call registers 100 and reads them back.
+- Unregistering (`Scripts/unregister-probe.swift`): unchanged, the global flag removes
+  another process's cursor; names under `com.apple.coregraphics.` can't be removed.
+- `mousecloak --list`: the same 11 system cursors as on 27.0.1. After the update's
+  restart the agent applied a cape with a 36-frame Wait cursor (long animations work).
+- `mousecloak --reset` and `--apply` with left-handed mode on: Apple's cursors come back
+  (Wait with its 30 frames), and the cape applies again.
+- Not tested yet on 27.3: display changes with the agent, the cursor size probe.
+
 **On macOS 27.2.1** (the build released as 3.1.0):
 
 - Applying a cape: the arrow and the I-beam are the cape's in Finder, Safari, Terminal
