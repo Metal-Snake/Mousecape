@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-20
+
 ### Added
 
 - The online gallery has a second catalogue: the **MaCursor Gallery**, about 100
@@ -15,7 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   More by, Preview and updates work as with opendesktop.org. Each download is checked
   against the gallery's SHA-256 checksum. A cape installed from there says "From MaCursor
   Gallery".
-
 - In left-handed mode, a mirrored animation plays backwards, so a spinning cursor still
   turns the way it was drawn. **Play the animation backwards when mirrored** in the
   editor turns it off for a cursor where backwards looks wrong (`ReverseWhenMirrored`,
@@ -365,7 +366,8 @@ difference from the original in detail.
   folder are refused, image sizes and animation lengths are checked before decoding, and
   links in themes that point outside the theme are ignored.
 
-[unreleased]: https://github.com/Metal-Snake/Mousecape/compare/v3.8.0...HEAD
+[unreleased]: https://github.com/Metal-Snake/Mousecape/compare/v3.9.0...HEAD
+[3.9.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.5.0...v3.6.0
