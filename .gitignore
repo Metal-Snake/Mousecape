@@ -12,3 +12,6 @@ dist/
 
 # Example capes whose redistribution isn't cleared (kept locally only)
 Examples/Local/
+
+# Local scratch files
+scratchpad/
