@@ -4,8 +4,9 @@ import Observation
 import os
 import CapeKit
 
-/// The cursor themes on pling.com, page by page, and their downloads. The app goes online
-/// only here, when the gallery window is open; nothing runs in the background.
+/// The cursor themes of a catalogue and their downloads: opendesktop.org (through
+/// pling.com's API) page by page, or MaCursor's Theme Gallery from its one index. The app
+/// goes online only here, when the gallery window is open; nothing runs in the background.
 @MainActor @Observable
 final class CursorGallery {
     /// All themes in the catalogue, or only those installed from here (to look for updates).
@@ -15,7 +16,19 @@ final class CursorGallery {
     }
 
     var search = ""
-    /// The order of the themes; the gallery opens with the one chosen last.
+    /// The catalogue shown; the gallery opens with the one chosen last.
+    var site: GallerySite = CursorGallery.savedSite {
+        didSet { UserDefaults.standard.set(site.rawValue, forKey: Self.siteKey) }
+    }
+
+    static let siteKey = "gallerySite"
+
+    static var savedSite: GallerySite {
+        UserDefaults.standard.string(forKey: siteKey).flatMap(GallerySite.init(rawValue:)) ?? .pling
+    }
+
+    /// The order of the themes on opendesktop.org; the gallery opens with the one chosen
+    /// last. MaCursor's gallery has only its own order, by name.
     var sort: PlingCatalog.Sort = CursorGallery.savedSort {
         didSet { UserDefaults.standard.set(sort.rawValue, forKey: Self.sortKey) }
     }
@@ -27,18 +40,22 @@ final class CursorGallery {
         UserDefaults.standard.string(forKey: sortKey).flatMap(PlingCatalog.Sort.init(rawValue:)) ?? .popular
     }
     var scope: Scope = .all
-    /// Only this author's themes (pling.com user name), or nil for everyone's.
+    /// Only this author's themes (pling.com user name, MaCursor's creator), or nil for
+    /// everyone's.
     var author: String?
-    /// The themes installed from the gallery whose capes are still in the library (set by
-    /// the app model, which knows the library).
-    @ObservationIgnored var installedThemeIDs: () -> [Int] = { [] }
-    private(set) var themes: [PlingTheme] = []
+    /// The themes of a catalogue installed from the gallery whose capes are still in the
+    /// library (set by the app model, which knows the library).
+    @ObservationIgnored var installedThemeIDs: (GallerySite) -> [GalleryTheme.ID] = { _ in [] }
+    private(set) var themes: [GalleryTheme] = []
     private(set) var totalCount = 0
     private(set) var isLoading = false
     private(set) var reachedEnd = false
     var errorMessage: String?
     /// Themes being downloaded, by id.
-    private(set) var downloading: Set<PlingTheme.ID> = []
+    private(set) var downloading: Set<GalleryTheme.ID> = []
+    /// MaCursor's index, read once while the window is open: it holds every theme, and
+    /// search and filters work on it here.
+    @ObservationIgnored private var maCursorIndex: [GalleryTheme]?
 
     @ObservationIgnored private var nextPage = 0
     @ObservationIgnored private var loadTask: Task<Void, Never>?
@@ -48,8 +65,8 @@ final class CursorGallery {
     /// isLoading still set, loaded nothing, and showed "No Results".
     @ObservationIgnored private var generation = 0
 
-    /// All themes by `author` on pling.com: leaves Installed and the search, which would
-    /// hide most of them. The view reloads on the change.
+    /// All themes by `author` in the catalogue shown: leaves Installed and the search,
+    /// which would hide most of them. The view reloads on the change.
     func showThemes(by author: String) {
         search = ""
         scope = .all
@@ -73,6 +90,10 @@ final class CursorGallery {
     func loadMore() {
         guard !isLoading, !reachedEnd else { return }
         isLoading = true
+        if site == .maCursor {
+            loadMaCursor()
+            return
+        }
         if scope == .installed {
             loadInstalled()
             return
@@ -82,7 +103,7 @@ final class CursorGallery {
         loadTask = Task {
             defer { if generation == current { isLoading = false } }
             do {
-                let page = try PlingCatalog.page(from: try await Downloader.data(from: url))
+                let page = try PlingCatalog.page(from: try await Downloader.data(from: url, site: .pling))
                 guard !Task.isCancelled, generation == current else { return }
                 // A theme can move to another page between two requests; show it once.
                 let known = Set(themes.map(\.id))
@@ -101,17 +122,18 @@ final class CursorGallery {
     /// The installed themes, one request each (there are only a few), in the chosen order;
     /// the search filters them by name and author, as pling.com's own search does.
     private func loadInstalled() {
-        let ids = installedThemeIDs()
+        let ids = installedThemeIDs(.pling).compactMap { Int($0.key) }
         let search = search, author = author
         let sort = sort
         let current = generation
         loadTask = Task {
             defer { if generation == current { isLoading = false } }
-            var found: [PlingTheme] = []
+            var found: [GalleryTheme] = []
             for id in ids {
                 guard !Task.isCancelled else { return }
                 do {
-                    found += try PlingCatalog.page(from: try await Downloader.data(from: PlingCatalog.themeURL(id: id))).themes
+                    let answer = try await Downloader.data(from: PlingCatalog.themeURL(id: id), site: .pling)
+                    found += try PlingCatalog.page(from: answer).themes
                 } catch {
                     if generation == current { errorMessage = error.localizedDescription }   // the others still show
                 }
@@ -120,10 +142,10 @@ final class CursorGallery {
             found = found.filter { $0.matches(search: search, author: author) }
             themes = found.sorted { first, second in
                 switch sort {
-                case .popular: first.downloads > second.downloads
+                case .popular: (first.downloads ?? 0) > (second.downloads ?? 0)
                 case .newest: (first.created ?? .distantPast) > (second.created ?? .distantPast)
                 case .updated: (first.changed ?? .distantPast) > (second.changed ?? .distantPast)
-                case .rating: first.score > second.score
+                case .rating: (first.score ?? 0) > (second.score ?? 0)
                 case .name: first.name.localizedStandardCompare(second.name) == .orderedAscending
                 }
             }
@@ -132,9 +154,57 @@ final class CursorGallery {
         }
     }
 
+    /// MaCursor's gallery: its index, read on the first load, filtered by the search, the
+    /// author and Installed. All on one page, in the index's order (by name).
+    private func loadMaCursor() {
+        let search = search, author = author, scope = scope
+        let installed = Set(installedThemeIDs(.maCursor))
+        let current = generation
+        loadTask = Task {
+            defer { if generation == current { isLoading = false } }
+            do {
+                let index = try await maCursorThemes()
+                guard !Task.isCancelled, generation == current else { return }
+                themes = index.filter { theme in
+                    theme.matches(search: search, author: author) && (scope == .all || installed.contains(theme.id))
+                }
+                totalCount = themes.count
+                reachedEnd = true
+            } catch is CancellationError {
+            } catch let error as URLError where error.code == .cancelled {
+            } catch {
+                if generation == current { errorMessage = error.localizedDescription }
+            }
+        }
+    }
+
+    /// MaCursor's index, from the copy read earlier unless `fresh`.
+    private func maCursorThemes(fresh: Bool = false) async throws -> [GalleryTheme] {
+        if !fresh, let maCursorIndex { return maCursorIndex }
+        let data = try await Downloader.data(from: MaCursorGallery.indexURL, site: .maCursor,
+                                             maximumSize: MaCursorGallery.maximumIndexSize)
+        let index = try MaCursorGallery.themes(from: data)
+        maCursorIndex = index
+        return index
+    }
+
+    /// The theme's files as its catalogue gives them now. On opendesktop.org the links in a
+    /// list are signed and expire, so the theme is fetched again for fresh ones; MaCursor's
+    /// index is read again, as a theme's checksum changes with each new version.
+    private func currentFiles(of theme: GalleryTheme) async throws -> [GalleryTheme.File] {
+        switch theme.site {
+        case .pling:
+            guard let number = theme.plingID else { return [] }
+            let answer = try await Downloader.data(from: PlingCatalog.themeURL(id: number), site: .pling)
+            return try PlingCatalog.page(from: answer).themes.first { $0.id == theme.id }?.files ?? []
+        case .maCursor:
+            return try await maCursorThemes(fresh: true).first { $0.id == theme.id }?.files ?? []
+        }
+    }
+
     /// The files of a theme Mousecape can import: archives of Windows or Linux themes,
     /// capes and MaCursor themes.
-    static func installableFiles(of theme: PlingTheme) -> [PlingTheme.File] {
+    static func installableFiles(of theme: GalleryTheme) -> [GalleryTheme.File] {
         theme.files.filter { isInstallable($0.name) }
     }
 
@@ -145,21 +215,20 @@ final class CursorGallery {
     }
 
     /// Downloads `files` of a theme, each into a new temporary folder, and checks them; the
-    /// caller imports them and removes the folders. The links in a list expire, so the theme
-    /// is fetched again first for fresh ones. Returns each file on disk and the catalogue's
-    /// entry for it.
-    func download(_ files: [PlingTheme.File], of theme: PlingTheme) async throws -> [(file: URL, info: PlingTheme.File)] {
+    /// caller imports them and removes the folders. The catalogue is asked again first for
+    /// the files as they are now (`currentFiles`). Returns each file on disk and the
+    /// catalogue's entry for it.
+    func download(_ files: [GalleryTheme.File], of theme: GalleryTheme) async throws -> [(file: URL, info: GalleryTheme.File)] {
         downloading.insert(theme.id)
         defer { downloading.remove(theme.id) }
-        let fresh = try PlingCatalog.page(from: try await Downloader.data(from: PlingCatalog.themeURL(id: theme.id)))
-        let current = fresh.themes.first { $0.id == theme.id }?.files ?? []
-        var downloads: [(file: URL, info: PlingTheme.File)] = []
+        let current = try await currentFiles(of: theme)
+        var downloads: [(file: URL, info: GalleryTheme.File)] = []
         do {
             for file in files {
                 guard let info = current.first(where: { $0.name == file.name }) ?? current.first(where: { $0.id == file.id }) else {
-                    throw GalleryError.fileGone(file.name)
+                    throw GalleryError.fileGone(file.name, theme.site)
                 }
-                downloads.append((try await Downloader.file(info), info))
+                downloads.append((try await Downloader.file(info, site: theme.site), info))
             }
         } catch {
             for download in downloads { try? FileManager.default.removeItem(at: download.file.deletingLastPathComponent()) }
@@ -168,33 +237,33 @@ final class CursorGallery {
         return downloads
     }
 
-    func download(_ file: PlingTheme.File, of theme: PlingTheme) async throws -> (file: URL, info: PlingTheme.File) {
+    func download(_ file: GalleryTheme.File, of theme: GalleryTheme) async throws -> (file: URL, info: GalleryTheme.File) {
         try await download([file], of: theme)[0]
     }
 }
 
 enum GalleryError: LocalizedError {
-    case fileGone(String)
+    case fileGone(String, GallerySite)
     case tooLarge(String)
     case checksumMismatch(String)
-    case httpStatus(Int)
+    case httpStatus(Int, GallerySite)
     /// Too many requests (HTTP 429), still after waiting and asking again.
-    case busy
+    case busy(GallerySite)
     case versionGone(String)
 
     var errorDescription: String? {
         switch self {
-        case .fileGone(let name): String(localized: "“\(name)” is no longer offered on opendesktop.org.")
+        case .fileGone(let name, let site): String(localized: "“\(name)” is no longer offered on \(site.name).")
         case .tooLarge(let name): String(localized: "“\(name)” is larger than a cursor theme can be; it wasn't downloaded.")
         case .checksumMismatch(let name): String(localized: "“\(name)” arrived damaged (its checksum doesn't match); it wasn't imported.")
-        case .httpStatus(let code): String(localized: "opendesktop.org answered with error \(code).")
-        case .busy: String(localized: "opendesktop.org is getting too many requests right now. Try again in a minute.")
+        case .httpStatus(let code, let site): String(localized: "\(site.name) answered with error \(code).")
+        case .busy(let site): String(localized: "\(site.name) is getting too many requests right now. Try again in a minute.")
         case .versionGone(let name): String(localized: "The new file no longer has the version you installed (“\(name)”). Install the theme again to choose one.")
         }
     }
 }
 
-/// Requests to pling.com: HTTPS only, no cookies or cache kept, a size limit on every
+/// Requests to the catalogues: HTTPS only, no cookies or cache kept, a size limit on every
 /// download.
 enum Downloader {
     /// No cursor theme comes near this; it keeps a wrong link from filling the disk.
@@ -249,17 +318,17 @@ enum Downloader {
         return .seconds(max(0, Int(date.timeIntervalSince(now).rounded(.up))))
     }
 
-    static func data(from url: URL) async throws -> Data {
+    static func data(from url: URL, site: GallerySite, maximumSize: Int = maximumAnswerSize) async throws -> Data {
         guard url.scheme == "https" else { throw URLError(.badURL) }
         let (data, response) = try await retryingWhenBusy { try await session.data(from: url) }
-        try check(response)
-        guard data.count <= maximumAnswerSize else { throw URLError(.dataLengthExceedsMaximum) }
+        try check(response, site: site)
+        guard data.count <= maximumSize else { throw URLError(.dataLengthExceedsMaximum) }
         return data
     }
 
     /// Downloads into a new temporary folder under the file's (cleaned) name, so that the
     /// importer can tell the kind of archive by its extension.
-    static func file(_ file: PlingTheme.File) async throws -> URL {
+    static func file(_ file: GalleryTheme.File, site: GallerySite) async throws -> URL {
         if let size = file.size, size > maximumFileSize { throw GalleryError.tooLarge(file.name) }
         let limit = SizeLimit(maximum: maximumFileSize)
         let downloaded: URL
@@ -272,7 +341,7 @@ enum Downloader {
             throw GalleryError.tooLarge(file.name)
         }
         defer { try? FileManager.default.removeItem(at: downloaded) }
-        try check(response)
+        try check(response, site: site)
 
         let folder = FileManager.default.temporaryDirectory.appending(path: "Mousecape-Download-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -281,10 +350,15 @@ enum Downloader {
             try FileManager.default.moveItem(at: downloaded, to: destination)
             let size = (try destination.resourceValues(forKeys: [.fileSizeKey])).fileSize ?? 0
             guard size <= maximumFileSize else { throw GalleryError.tooLarge(file.name) }
-            if let expected = file.md5 {
-                let digest = Insecure.MD5.hash(data: try Data(contentsOf: destination, options: .mappedIfSafe))
-                let actual = digest.map { String(format: "%02x", $0) }.joined()
-                guard actual == expected else { throw GalleryError.checksumMismatch(file.name) }
+            if file.sha256 != nil || file.md5 != nil {
+                let data = try Data(contentsOf: destination, options: .mappedIfSafe)
+                // The stronger checksum when the catalogue gives both.
+                let matches = if let expected = file.sha256 {
+                    hex(SHA256.hash(data: data)) == expected
+                } else {
+                    hex(Insecure.MD5.hash(data: data)) == file.md5
+                }
+                guard matches else { throw GalleryError.checksumMismatch(file.name) }
             }
         } catch {
             try? FileManager.default.removeItem(at: folder)
@@ -293,9 +367,13 @@ enum Downloader {
         return destination
     }
 
-    private static func check(_ response: URLResponse) throws {
+    private static func hex(_ digest: some Digest) -> String {
+        digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func check(_ response: URLResponse, site: GallerySite) throws {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw http.statusCode == 429 ? GalleryError.busy : GalleryError.httpStatus(http.statusCode)
+            throw http.statusCode == 429 ? GalleryError.busy(site) : GalleryError.httpStatus(http.statusCode, site)
         }
     }
 }

@@ -110,12 +110,15 @@ there is no x86_64 build.
       27.0.1 that is exactly the set the fork handles today
       ([NOTES.md](NOTES.md#system-cursor-names)). When a future macOS adds more, use this
       list for backup, reset and syncing instead of the fixed one.
-- [ ] **Gallery follow-ups.** More sources than opendesktop.org. Candidates:
-      - MaCursor's Theme Gallery (since v3.0.0): the release `gallery` of
-        writronic/MaCursor holds `gallery.json` (identifier, name, creator, file, picture,
-        `sha256`, size) with `.cursor` themes and a preview PNG each. We already import
-        `.cursor`. Check first under which licence the themes in its `themes/` folder are.
-      - cursors-4u.com, which SkillzNoLogic/Mousecape-modern offers as "Explore".
+- [ ] **Gallery follow-ups.** More sources than opendesktop.org and the MaCursor Gallery.
+      cursors-4u.com (SkillzNoLogic/Mousecape-modern's "Explore") was checked on
+      2026-12-20 and left out: it sits behind a Cloudflare challenge, so only an embedded
+      web view could use it, which would bring the site's scripts and trackers into the
+      app and break the gallery's rules (CLAUDE.md, "Security posture"). Its files are
+      mostly single cursors for web pages and Windows; downloaded in a browser, they
+      import already. MaCursor's gallery is a GitHub release we use without an agreement:
+      if its `gallery.json` changes shape, the gallery shows an error or leaves out the
+      entries it can't read, never wrong links.
 - [ ] **Follow the system's pointer colours.** System Settings → Accessibility → Display →
       Pointer outline and fill colour (`cursorIsCustomized`, `cursorFill`, `cursorOutline`
       in `com.apple.universalaccess`) change only Apple's own cursors. wayou/Mousecape-

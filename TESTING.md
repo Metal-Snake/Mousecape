@@ -89,6 +89,15 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   an error, look sharp, keep their transparency, and click where they point, although
   Mousecape marks them red.
 
+**On macOS 15.8.4:**
+
+- The MaCursor Gallery: the menu at the top left switches to it; it lists 102 themes
+  with their pictures and creators, "No licence named" and no order menu. A search for
+  "haand" finds Haand; a double-click installs it (6 cursors, "From MaCursor Gallery")
+  and marks it Installed. The cape's `Source` holds `macursor`, `Haand`, the file name
+  and the SHA-256. All 102 index entries pass the checks; Haand, Bibata Modern Ice and
+  Anya convert without leaving out a cursor.
+
 **On macOS 15.8.3:**
 
 - The online gallery: it lists the 1238 themes on pling.com with previews and licences;

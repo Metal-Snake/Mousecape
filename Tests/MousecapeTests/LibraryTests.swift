@@ -294,15 +294,16 @@ final class LibraryTests {
     @Test func findsCapesBySource() throws {
         let library = makeLibrary()
         var cape = Cape(identifier: "local.xcursor.sweet", name: "Sweet", author: "")
-        cape.source = CapeSource(site: CapeSource.plingSite, themeID: 1393084, fileName: "Sweet.tar.xz",
+        cape.source = CapeSource(site: CapeSource.plingSite, themeID: "1393084", fileName: "Sweet.tar.xz",
                                  md5: String(repeating: "a", count: 32))
         let saved = try library.save(cape, originalIdentifier: nil)
-        #expect(library.cape(installedFromGalleryTheme: 1393084)?.identifier == saved.identifier)
-        #expect(library.cape(installedFromGalleryTheme: 1) == nil)
-        #expect(library.installedGalleryThemes == [1393084])
+        #expect(library.cape(installedFromGalleryTheme: GalleryTheme.ID(site: .pling, key: "1393084"))?.identifier == saved.identifier)
+        #expect(library.cape(installedFromGalleryTheme: GalleryTheme.ID(site: .pling, key: "1")) == nil)
+        #expect(library.installedGalleryThemes(from: .pling).map(\.key) == ["1393084"])
+        #expect(library.installedGalleryThemes(from: .maCursor).isEmpty)
         let copy = try library.duplicate(saved)
         #expect(copy.source == nil)
-        #expect(library.cape(installedFromGalleryTheme: 1393084)?.identifier == saved.identifier)
+        #expect(library.cape(installedFromGalleryTheme: GalleryTheme.ID(site: .pling, key: "1393084"))?.identifier == saved.identifier)
     }
 
     /// Mark as Up to Date changes the source in the file and in its original, so a cape that
@@ -311,7 +312,7 @@ final class LibraryTests {
         let library = makeLibrary()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var theme = Cape(identifier: "local.theme", name: "Theme", author: "")
-        theme.source = CapeSource(site: CapeSource.plingSite, themeID: 7, md5: String(repeating: "a", count: 32))
+        theme.source = CapeSource(site: CapeSource.plingSite, themeID: "7", md5: String(repeating: "a", count: 32))
         try theme.propertyListData().write(to: folder.appending(path: "local.theme.cape"))
         library.reload()
         let cape = try #require(library.capes.first)

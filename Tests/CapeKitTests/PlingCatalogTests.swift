@@ -30,7 +30,8 @@ private var fullEntry: [String: Any] { [
     let page = try PlingCatalog.page(from: answer([fullEntry]))
     #expect(page.totalCount == 2)
     let theme = try #require(page.themes.first)
-    #expect(theme.id == 1234)
+    #expect(theme.id == GalleryTheme.ID(site: .pling, key: "1234"))
+    #expect(theme.plingID == 1234)
     #expect(theme.name == "Test & Cursors")
     #expect(theme.author == "someone")
     #expect(theme.description == "Line one\nLine <two>\n• Point")
@@ -79,7 +80,7 @@ private var fullEntry: [String: Any] { [
 @Test func readsTheSingleThemeAnswer() throws {
     let data = try JSONSerialization.data(withJSONObject: ["status": "ok", "statuscode": 100, "message": "",
                                                            "data": [fullEntry]])
-    #expect(try PlingCatalog.page(from: data).themes.map(\.id) == [1234])
+    #expect(try PlingCatalog.page(from: data).themes.map(\.plingID) == [1234])
 }
 
 @Test func reportsRefusalsAndGarbage() throws {
@@ -113,15 +114,15 @@ func ordersUseTheAPINames(sort: PlingCatalog.Sort, name: String) throws {
 @Test(arguments: [("a/b/c.tar.gz", "c.tar.gz"), ("..", "download"), (".x.zip", "x.zip"),
                   ("~/t.zip", "t.zip"), ("a\u{0}b:c.zip", "abc.zip"), ("", "download")])
 func cleansFileNames(name: String, expected: String) {
-    #expect(PlingTheme.File.safeName(name) == expected)
+    #expect(GalleryTheme.File.safeName(name) == expected)
 }
 
 @Test func decodesEntities() {
     #expect(PlainText.from(html: "A&#39;s &#x263A; &bogus; & done") == "A's ☺ &bogus; & done")
 }
 
-private func file(_ id: Int, _ name: String, md5: String?) -> PlingTheme.File {
-    PlingTheme.File(id: id, name: name, url: URL(string: "https://files.pling.com/\(id)")!, size: nil, md5: md5)
+private func file(_ id: Int, _ name: String, md5: String?) -> GalleryTheme.File {
+    GalleryTheme.File(id: id, name: name, url: URL(string: "https://files.pling.com/\(id)")!, size: nil, md5: md5)
 }
 
 /// An update is a changed checksum under the installed name, or the single file of a theme
@@ -146,7 +147,7 @@ private func file(_ id: Int, _ name: String, md5: String?) -> PlingTheme.File {
 /// The source travels in the cape file; a broken one is kept as it was, not trusted.
 @Test func capeSourceRoundTrips() throws {
     var cape = Cape(identifier: "local.sweet", name: "Sweet", author: "eliverlara")
-    cape.source = CapeSource(site: "pling.com", themeID: 1393084, page: URL(string: "https://www.opendesktop.org/p/1393084"),
+    cape.source = CapeSource(site: "pling.com", themeID: "1393084", page: URL(string: "https://www.opendesktop.org/p/1393084"),
                              fileName: "Sweet-cursors.tar.xz", md5: "773ae8cb0fc173312f03affafbd8aa4e",
                              variant: "Sweet-cursors/large")
     let read = try Cape(propertyListData: cape.propertyListData())
@@ -156,7 +157,7 @@ private func file(_ id: Int, _ name: String, md5: String?) -> PlingTheme.File {
     plist["Source"] = ["Site": "pling.com", "ID": "12", "Page": "http://evil.example", "File": "../a.zip", "MD5": "nope",
                        "Variant": "a\u{0}b"]
     let loose = try Cape(propertyList: plist)
-    #expect(loose.source == CapeSource(site: "pling.com", themeID: 12, page: nil, fileName: "a.zip", md5: nil))
+    #expect(loose.source == CapeSource(site: "pling.com", themeID: "12", page: nil, fileName: "a.zip", md5: nil))
 
     plist["Source"] = ["Site": "pling.com"]          // no id: not a source this version reads
     let unknown = try Cape(propertyList: plist)
@@ -199,5 +200,5 @@ func matchesSearchAndAuthor(search: String, author: String?, expected: Bool) thr
     #expect(source.site == "pling.com")
     #expect(source.siteName == "opendesktop.org")
     #expect(source.page?.absoluteString == "https://www.opendesktop.org/p/7")
-    #expect(CapeSource(site: "example.org", themeID: 1).siteName == "example.org")
+    #expect(CapeSource(site: "example.org", themeID: "1").siteName == "example.org")
 }

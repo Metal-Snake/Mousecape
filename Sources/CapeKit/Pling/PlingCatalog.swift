@@ -69,7 +69,7 @@ public enum PlingCatalog {
     }
 
     public struct Page: Sendable {
-        public let themes: [PlingTheme]
+        public let themes: [GalleryTheme]
         /// All themes that match, on all pages.
         public let totalCount: Int
         /// Entries in the answer, including those left out; an empty page means the end.
@@ -105,7 +105,7 @@ public enum PlingCatalog {
         } else {
             entries = []
         }
-        let themes = entries.compactMap(PlingTheme.init(entry:)).filter { !$0.isExcludedFromApps }
+        let themes = entries.compactMap(GalleryTheme.init(plingEntry:)).filter { !$0.isExcludedFromApps }
         let total = integer(answer["totalitems"]) ?? themes.count
         return Page(themes: themes, totalCount: total, entryCount: entries.count)
     }
@@ -117,6 +117,18 @@ public enum PlingCatalog {
               var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
         components.host = "www.opendesktop.org"
         return components.url ?? url
+    }
+
+    /// The catalogue's image cache serves smaller sizes under another path: 280 × 171
+    /// instead of 770 × 540, a quarter of the bytes.
+    static func smallVersion(of url: URL) -> URL {
+        guard url.host == "images.pling.com", url.path.hasPrefix("/cache/") else { return url }
+        var parts = url.path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        guard parts.count > 2 else { return url }
+        parts[1] = "280x171"
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        components?.path = "/" + parts.joined(separator: "/")
+        return components?.url ?? url
     }
 
     /// The API sends numbers sometimes as numbers, sometimes as strings.
@@ -146,49 +158,9 @@ public enum PlingCatalog {
     }
 }
 
-/// A cursor theme in the pling catalogue.
-public struct PlingTheme: Identifiable, Hashable, Sendable {
-    /// A file to download; most themes have one, some offer variants.
-    public struct File: Identifiable, Hashable, Sendable {
-        /// Its number in the entry (1, 2, …).
-        public let id: Int
-        /// The name as given by the catalogue, cleaned (see `safeName`).
-        public let name: String
-        public let url: URL
-        /// In bytes, as the catalogue gives it (it counts in kilobytes); nil when unknown.
-        public let size: Int?
-        /// Lower-case hex, to check the download; nil when the catalogue gives none.
-        public let md5: String?
-    }
-
-    public let id: Int
-    public let name: String
-    public let author: String
-    /// Plain text, without the HTML of the catalogue.
-    public let summary: String
-    public let description: String
-    public let detailPage: URL?
-    /// Large previews, in order.
-    public let previews: [URL]
-    /// A small preview for the grid.
-    public let thumbnail: URL?
-    public let downloads: Int
-    /// 0 to 100; 50 means no votes either way.
-    public let score: Int
-    /// The score as pling.com shows it: 0.0 to 10.0.
-    public var rating: Double { Double(score) / 10 }
-    /// The licence named in the tags, such as "GPL-3.0"; nil when none is named.
-    public let licence: String?
-    /// When the theme was put on pling.com; "Newest" sorts by this.
-    public let created: Date?
-    /// When it was last changed (a new file, a new description).
-    public let changed: Date?
-    public let files: [File]
-    /// The catalogue keeps this theme out of apps; it is only offered on the website.
-    public let isExcludedFromApps: Bool
-
+extension GalleryTheme {
     /// Licence tags as pling uses them, and how to show them.
-    static let licences: [(tag: String, name: String)] = [
+    static let plingLicences: [(tag: String, name: String)] = [
         ("gplv3", "GPL-3.0"), ("gplv2", "GPL-2.0"), ("agplv3", "AGPL-3.0"),
         ("lgplv3", "LGPL-3.0"), ("lgplv2", "LGPL-2.1"), ("lgplv21", "LGPL-2.1"),
         ("mit-license", "MIT"), ("mit", "MIT"), ("apache-license", "Apache-2.0"),
@@ -198,86 +170,41 @@ public struct PlingTheme: Identifiable, Hashable, Sendable {
         ("public-domain", "Public Domain"), ("artistic-license", "Artistic-2.0"),
     ]
 
-    init?(entry: [String: Any]) {
-        guard let id = PlingCatalog.integer(entry["id"]), id > 0,
+    /// A theme from an entry of the pling catalogue; nil without an id or a name.
+    init?(plingEntry entry: [String: Any]) {
+        guard let number = PlingCatalog.integer(entry["id"]), number > 0,
               let name = PlingCatalog.string(entry["name"]) else { return nil }
-        self.id = id
-        self.name = PlainText.from(html: name)
-        author = PlingCatalog.string(entry["personid"]) ?? String(localized: "Unknown")
-        summary = PlainText.from(html: PlingCatalog.string(entry["summary"]) ?? "")
-        description = PlainText.from(html: PlingCatalog.string(entry["description"]) ?? "")
-        detailPage = PlingCatalog.secureURL(entry["detailpage"]).map(PlingCatalog.publicPage)
-        previews = (1...9).compactMap { PlingCatalog.secureURL(entry["previewpic\($0)"]) }
-        thumbnail = (PlingCatalog.secureURL(entry["smallpreviewpic1"]) ?? previews.first).map(Self.smallVersion)
-        downloads = max(0, PlingCatalog.integer(entry["downloads"]) ?? 0)
-        score = min(100, max(0, PlingCatalog.integer(entry["score"]) ?? 50))
+        let previews = (1...9).compactMap { PlingCatalog.secureURL(entry["previewpic\($0)"]) }
         let tags = Set((PlingCatalog.string(entry["tags"]) ?? "").lowercased().split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespaces) })
-        licence = Self.licences.first { tags.contains($0.tag) }?.name
-        created = PlingCatalog.string(entry["created"]).flatMap { try? Date($0, strategy: .iso8601) }
-        changed = PlingCatalog.string(entry["changed"]).flatMap { try? Date($0, strategy: .iso8601) }
-        isExcludedFromApps = (PlingCatalog.integer(entry["ghns_excluded"]) ?? 0) != 0
-        files = (1...PlingCatalog.maximumFiles).compactMap { number in
+        let files: [File] = (1...PlingCatalog.maximumFiles).compactMap { number in
             guard let url = PlingCatalog.secureURL(entry["downloadlink\(number)"]) else { return nil }
             let name = File.safeName(PlingCatalog.string(entry["downloadname\(number)"]) ?? url.lastPathComponent)
             let kilobytes = PlingCatalog.integer(entry["downloadsize\(number)"])
-            let md5 = PlingCatalog.string(entry["downloadmd5sum\(number)"])?.lowercased()
-            let isMD5 = md5.map { $0.count == 32 && $0.allSatisfy(\.isHexDigit) } ?? false
             return File(id: number, name: name, url: url, size: kilobytes.flatMap { $0 > 0 ? $0 * 1024 : nil },
-                        md5: isMD5 ? md5 : nil)
+                        md5: File.hexDigest(PlingCatalog.string(entry["downloadmd5sum\(number)"]), length: 32))
         }
+        self.init(
+            id: ID(site: .pling, key: String(number)),
+            name: PlainText.from(html: name),
+            author: PlingCatalog.string(entry["personid"]) ?? String(localized: "Unknown"),
+            summary: PlainText.from(html: PlingCatalog.string(entry["summary"]) ?? ""),
+            description: PlainText.from(html: PlingCatalog.string(entry["description"]) ?? ""),
+            detailPage: PlingCatalog.secureURL(entry["detailpage"]).map(PlingCatalog.publicPage),
+            previews: previews,
+            thumbnail: (PlingCatalog.secureURL(entry["smallpreviewpic1"]) ?? previews.first).map { PlingCatalog.smallVersion(of: $0) },
+            downloads: max(0, PlingCatalog.integer(entry["downloads"]) ?? 0),
+            score: min(100, max(0, PlingCatalog.integer(entry["score"]) ?? 50)),
+            licence: Self.plingLicences.first { tags.contains($0.tag) }?.name,
+            created: PlingCatalog.string(entry["created"]).flatMap { try? Date($0, strategy: .iso8601) },
+            changed: PlingCatalog.string(entry["changed"]).flatMap { try? Date($0, strategy: .iso8601) },
+            files: files,
+            isExcludedFromApps: (PlingCatalog.integer(entry["ghns_excluded"]) ?? 0) != 0)
     }
 
-    /// Whether the theme fits a search in its name or its author's, as pling.com's own
-    /// search does, and comes from `author` when one is given. For the installed themes,
-    /// which are filtered here rather than by the API.
-    public func matches(search: String, author: String? = nil) -> Bool {
-        if let author, !author.isEmpty, self.author.caseInsensitiveCompare(author) != .orderedSame { return false }
-        let search = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return search.isEmpty || name.localizedCaseInsensitiveContains(search)
-            || self.author.localizedCaseInsensitiveContains(search)
-    }
-
-    /// The catalogue's image cache serves smaller sizes under another path: 280 × 171
-    /// instead of 770 × 540, a quarter of the bytes.
-    static func smallVersion(of url: URL) -> URL {
-        guard url.host == "images.pling.com", url.path.hasPrefix("/cache/") else { return url }
-        var parts = url.path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
-        guard parts.count > 2 else { return url }
-        parts[1] = "280x171"
-        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        components?.path = "/" + parts.joined(separator: "/")
-        return components?.url ?? url
-    }
-}
-
-extension PlingTheme {
-    /// The newer version of an installed file: the file of the same name when its checksum
-    /// changed. A file under a new name (authors often put the version in it) counts only
-    /// when it is the theme's single candidate; with several variants, which one replaced
-    /// the installed one can't be told. Without a checksum from the install, nothing can be
-    /// told either.
-    public func updatedFile(installedName: String?, installedMD5: String?, among candidates: [File]) -> File? {
-        guard let installedMD5 else { return nil }
-        if let installedName, let sameName = candidates.first(where: { $0.name == installedName }) {
-            return sameName.md5.map { $0 != installedMD5 } == true ? sameName : nil
-        }
-        guard candidates.count == 1, let only = candidates.first, let md5 = only.md5, md5 != installedMD5 else {
-            return nil
-        }
-        return only
-    }
-}
-
-extension PlingTheme.File {
-    /// A file name that is safe to create: the last path part only, without control
-    /// characters, not hidden, not empty.
-    static func safeName(_ name: String) -> String {
-        let last = name.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? ""
-        var cleaned = String(last.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) && $0 != ":" })
-        while cleaned.hasPrefix(".") || cleaned.hasPrefix("~") { cleaned.removeFirst() }
-        cleaned = cleaned.trimmingCharacters(in: .whitespaces)
-        return cleaned.isEmpty ? "download" : String(cleaned.prefix(200))
+    /// The theme's number on pling.com, for its own request; nil for other catalogues.
+    public var plingID: Int? {
+        site == .pling ? Int(id.key) : nil
     }
 }
 

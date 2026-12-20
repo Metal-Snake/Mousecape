@@ -13,7 +13,7 @@ rewritten in SwiftUI.
   ([TESTING.md](TESTING.md))
 - Builds with the Xcode Command Line Tools alone (no Xcode project)
 - No third-party dependencies; no network access except the online gallery of cursor
-  themes, and only while its window is open
+  themes (opendesktop.org and the MaCursor Gallery), and only while its window is open
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-dark.png">
@@ -113,6 +113,14 @@ files, rating and licence. Click the author's name there, or choose **More by �
 theme's context menu, to see all themes by that author; the x next to the name at the
 top shows everyone's again.
 
+The menu at the top left switches to a second catalogue, the
+[MaCursor Gallery](https://github.com/writronic/MaCursor/releases/tag/gallery): about 100
+themes in MaCursor's `.cursor` format, many of them already drawn for macOS. It has no
+downloads, ratings or dates, so it shows its themes by name only; search, **Installed**,
+**More by …**, **Preview…** and updates work as above. Most of its themes are converted
+from themes by others and name no licence: check the original theme's before you share
+or change one.
+
 The pictures on opendesktop.org don't always show the cursors. **Preview…** (in a theme's
 context menu, or next to each file in its details) downloads the theme and shows every
 cursor as Mousecape would install it, animated, without adding anything to your library.
@@ -148,7 +156,8 @@ library. When the author uploads a new version, the mark says **Update Available
 double-click the theme to see, cursor by cursor, what the update changes before you take
 it. **Installed** at the top shows only these themes. An update keeps the cape's name
 and place; its previous state stays in the cape's history. A cape installed from here
-remembers where it came from (its page shows "From opendesktop.org"), also when you copy
+remembers where it came from (its page shows "From opendesktop.org" or "From MaCursor
+Gallery"), also when you copy
 it to another Mac or give it away. Most are Linux themes, which Mousecape converts on
 import like any other. The themes are made by others: check a theme's licence before you
 share or change it.
@@ -167,7 +176,10 @@ at api.pling.com (pling.com is the same catalogue, and this is the API KDE uses 
 New Stuff") for the list and the files, sends no data about you, and keeps no cookies.
 Downloads must come over HTTPS, are limited in size and checked against their checksum,
 and are imported as untrusted like any other file. Themes that the catalogue keeps out
-of apps are not shown.
+of apps are not shown. The MaCursor Gallery is one index file in a GitHub release
+(`gallery.json` in writronic/MaCursor); Mousecape reads it, takes only plain file names
+from it and builds every link itself, and checks each theme against the index's SHA-256
+checksum.
 
 ### Applying and checking
 
@@ -304,7 +316,7 @@ testing new macOS versions (see [TESTING.md](TESTING.md)).
 | `Sources/MousecloakCore` | The original cursor engine (Objective-C, manual retain/release) |
 | `Sources/mousecloak` | Command line tool and background agent |
 | `Sources/LoginAgentKit` | The background agent's launch agent file, shared by the app and the command line tool |
-| `Sources/CapeKit` | The cape format, cursor images, editing, the Windows and Xcursor importers, the opendesktop.org catalogue (pure Swift) |
+| `Sources/CapeKit` | The cape format, cursor images, editing, the Windows and Xcursor importers, the opendesktop.org catalogue and the MaCursor Gallery (pure Swift) |
 | `Sources/Mousecape` | The SwiftUI app: library, history, editor, theme import, online gallery |
 | `Tests` | Swift Testing suites, and `TestSupport` with the file builders they share |
 | `Resources` | Info.plist, app icon |

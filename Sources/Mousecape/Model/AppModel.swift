@@ -33,7 +33,7 @@ final class AppModel {
 
     init() {
         loginAgent.repairIfNeeded()
-        gallery.installedThemeIDs = { [library] in library.installedGalleryThemes }
+        gallery.installedThemeIDs = { [library] site in library.installedGalleryThemes(from: site) }
     }
 
     static let capeType = UTType(filenameExtension: "cape") ?? .propertyList
@@ -336,9 +336,10 @@ final class AppModel {
 
     /// Downloads files of a gallery theme and converts each, with every version an archive
     /// holds. A single version is installed right away (nil comes back); several come back
-    /// as a choice, so that the gallery can ask which. The author is the uploader's name on
-    /// pling.com, unless the theme names its own.
-    func prepareInstall(_ files: [PlingTheme.File], of theme: PlingTheme) async -> ThemeChoice? {
+    /// as a choice, so that the gallery can ask which. The author is the catalogue's (the
+    /// uploader's name on pling.com, the creator in MaCursor's gallery), unless the theme
+    /// names its own.
+    func prepareInstall(_ files: [GalleryTheme.File], of theme: GalleryTheme) async -> ThemeChoice? {
         do {
             let options = try await galleryVersions(of: files, of: theme)
             if options.count == 1 {
@@ -355,7 +356,7 @@ final class AppModel {
     /// Downloads files of a gallery theme and converts each, with every version an archive
     /// holds, without saving anything: for installing, and for the preview. Fails only when
     /// no file gives a version.
-    func galleryVersions(of files: [PlingTheme.File], of theme: PlingTheme) async throws -> [ThemeOption] {
+    func galleryVersions(of files: [GalleryTheme.File], of theme: GalleryTheme) async throws -> [ThemeOption] {
         let downloads = try await gallery.download(files, of: theme)
         defer {
             for download in downloads { try? FileManager.default.removeItem(at: download.file.deletingLastPathComponent()) }
@@ -408,17 +409,17 @@ final class AppModel {
 
     // MARK: - Gallery updates
 
-    /// The newer file of an installed theme, when pling.com has one; nil when the theme
+    /// The newer file of an installed theme, when its catalogue has one; nil when the theme
     /// isn't installed, is up to date, or it can't be told.
-    func update(for theme: PlingTheme) -> PlingTheme.File? {
+    func update(for theme: GalleryTheme) -> GalleryTheme.File? {
         guard let source = library.cape(installedFromGalleryTheme: theme.id)?.source else { return nil }
         return theme.updatedFile(installedName: source.fileName, installedMD5: source.md5,
-                                 among: CursorGallery.installableFiles(of: theme))
+                                 installedSHA256: source.sha256, among: CursorGallery.installableFiles(of: theme))
     }
 
     /// Downloads and converts the newer file, without saving anything: the installed cape,
     /// the cape the update would make of it, and what the update leaves out.
-    func prepareUpdate(_ file: PlingTheme.File, of theme: PlingTheme) async throws -> PreparedUpdate {
+    func prepareUpdate(_ file: GalleryTheme.File, of theme: GalleryTheme) async throws -> PreparedUpdate {
         guard let installed = library.cape(installedFromGalleryTheme: theme.id) else { throw LibraryError.notInLibrary }
         let downloaded = try await gallery.download(file, of: theme)
         defer { try? FileManager.default.removeItem(at: downloaded.file.deletingLastPathComponent()) }
@@ -639,8 +640,8 @@ struct ConvertedVersion {
 
 /// An update from the gallery, downloaded and converted but not saved yet.
 struct PreparedUpdate: Identifiable {
-    var id: Int { themeID }
-    let themeID: Int
+    var id: GalleryTheme.ID { themeID }
+    let themeID: GalleryTheme.ID
     let installed: Cape
     let updated: Cape
     let skipped: [String]
@@ -697,8 +698,8 @@ struct ThemeOption: Identifiable {
         summary = CapeSummary(cape)
     }
 
-    /// The same version with its source on pling.com, which travels with the cape.
-    func from(theme: PlingTheme, file: PlingTheme.File) -> ThemeOption {
+    /// The same version with its source in the catalogue, which travels with the cape.
+    func from(theme: GalleryTheme, file: GalleryTheme.File) -> ThemeOption {
         var option = self
         option.cape.source = CapeSource(theme: theme, file: file, variant: variant)
         return option

@@ -2,14 +2,14 @@ import SwiftUI
 import CapeKit
 
 /// Shows what a gallery theme's cursors look like once installed: its files are downloaded
-/// and converted as Install would, but nothing is saved. The pictures on pling.com don't
+/// and converted as Install would, but nothing is saved. The pictures in a catalogue don't
 /// always show the cursors. With several versions, a picker switches between them; Install
 /// takes the one shown.
 struct ThemePreviewView: View {
     let model: AppModel
-    let theme: PlingTheme
+    let theme: GalleryTheme
     /// The files to preview: one from the details, or all that Install would take.
-    let files: [PlingTheme.File]
+    let files: [GalleryTheme.File]
     /// Called after the shown version was installed.
     let onInstalled: () -> Void
 
@@ -163,6 +163,6 @@ struct ThemePreviewView: View {
 /// A theme and the files to preview, for the gallery's preview sheet.
 struct PreviewRequest: Identifiable {
     let id = UUID()
-    let theme: PlingTheme
-    let files: [PlingTheme.File]
+    let theme: GalleryTheme
+    let files: [GalleryTheme.File]
 }

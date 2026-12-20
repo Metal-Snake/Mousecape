@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The online gallery has a second catalogue: the **MaCursor Gallery**, about 100
+  `.cursor` themes that MaCursor's authors put together, many of them already drawn for
+  macOS. Choose it in the menu at the top left of the gallery window; search, Installed,
+  More by, Preview and updates work as with opendesktop.org. Each download is checked
+  against the gallery's SHA-256 checksum. A cape installed from there says "From MaCursor
+  Gallery".
+
 - In left-handed mode, a mirrored animation plays backwards, so a spinning cursor still
   turns the way it was drawn. **Play the animation backwards when mirrored** in the
   editor turns it off for a cursor where backwards looks wrong (`ReverseWhenMirrored`,

@@ -1,13 +1,13 @@
 import SwiftUI
 import CapeKit
 
-/// The cursor themes on pling.com (gnome-look.org) as a grid with search and order. A
-/// double-click installs a theme; its details show all files, the licence and a link to
-/// its page.
+/// The cursor themes of a catalogue (opendesktop.org, also known as gnome-look.org, or
+/// MaCursor's Theme Gallery) as a grid with search and order. A double-click installs a
+/// theme; its details show all files, the licence and a link to its page.
 struct GalleryView: View {
     let model: AppModel
     @Environment(\.openWindow) private var openWindow
-    @State private var detailTheme: PlingTheme?
+    @State private var detailTheme: GalleryTheme?
     @State private var updateRequest: UpdateRequest?
     @State private var installChoice: ThemeChoice?
     @State private var previewRequest: PreviewRequest?
@@ -36,19 +36,33 @@ struct GalleryView: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
+                Picker("Catalogue", selection: $gallery.site) {
+                    ForEach(GallerySite.allCases) { Text($0.name).tag($0) }
+                }
+                .help("Where the themes come from")
+            }
+            ToolbarItem(placement: .navigation) {
                 Picker("Show", selection: $gallery.scope) {
                     Text("All Themes").tag(CursorGallery.Scope.all)
                     Text("Installed").tag(CursorGallery.Scope.installed)
                 }
                 .pickerStyle(.segmented)
-                .help("All themes on opendesktop.org, or those installed from here, to look for updates")
+                .help("All themes in \(gallery.site.name), or those installed from there, to look for updates")
             }
-            ToolbarItem {
-                Picker("Order", selection: $gallery.sort) {
-                    ForEach(PlingCatalog.Sort.allCases) { Text($0.title).tag($0) }
+            // MaCursor's gallery has only its own order, by name.
+            if gallery.site == .pling {
+                ToolbarItem {
+                    Picker("Order", selection: $gallery.sort) {
+                        ForEach(PlingCatalog.Sort.allCases) { Text($0.title).tag($0) }
+                    }
+                    .help("Order of the themes")
                 }
-                .help("Order of the themes")
             }
+        }
+        .onChange(of: gallery.site) {
+            // An author of one catalogue means nothing in the other.
+            gallery.author = nil
+            gallery.reload()
         }
         .onChange(of: gallery.sort) { gallery.reload() }
         .onChange(of: gallery.scope) { gallery.reload() }
@@ -90,7 +104,7 @@ struct GalleryView: View {
         if gallery.themes.isEmpty && !gallery.isLoading {
             if let message = gallery.errorMessage {
                 ContentUnavailableView {
-                    Label("opendesktop.org can't be reached", systemImage: "wifi.exclamationmark")
+                    Label("\(gallery.site.name) can't be reached", systemImage: "wifi.exclamationmark")
                 } description: {
                     Text(message)
                 } actions: {
@@ -144,7 +158,7 @@ struct GalleryView: View {
                                     Button("Show in Library") { show(cape) }
                                 }
                                 if let page = theme.detailPage {
-                                    Link("Open on opendesktop.org", destination: page)
+                                    Link("Open on \(theme.site.name)", destination: page)
                                 }
                             }
                     }
@@ -186,10 +200,17 @@ struct GalleryView: View {
 
     private var footer: some View {
         HStack {
-            Text("Themes from opendesktop.org, also known as gnome-look.org. They are made by others: check each theme's licence before you share or change it.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
+            Group {
+                switch gallery.site {
+                case .pling:
+                    Text("Themes from opendesktop.org, also known as gnome-look.org. They are made by others: check each theme's licence before you share or change it.")
+                case .maCursor:
+                    Text("Themes from the [MaCursor Gallery](https://github.com/writronic/MaCursor/releases/tag/gallery), most of them converted from themes by others. It names no licences: check the original theme's before you share or change one.")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(2)
             Spacer()
             if gallery.totalCount > 0 {
                 Text("\(gallery.totalCount) themes")
@@ -210,7 +231,7 @@ struct GalleryView: View {
 
     /// Installs a theme. When it offers several versions (files, or themes in one
     /// archive), all are downloaded and converted first, and a sheet shows how they differ.
-    private func installTheme(_ theme: PlingTheme) {
+    private func installTheme(_ theme: GalleryTheme) {
         let files = CursorGallery.installableFiles(of: theme)
         guard !files.isEmpty else {
             detailTheme = theme     // nothing Mousecape can import: the details say why
@@ -227,7 +248,7 @@ struct GalleryView: View {
 
     /// Installs, then brings the library forward: it shows the new cape, or asks whether to
     /// replace one with the same identifier. With several versions, asks which first.
-    private func install(_ files: [PlingTheme.File], of theme: PlingTheme) {
+    private func install(_ files: [GalleryTheme.File], of theme: GalleryTheme) {
         Task {
             if let choice = await model.prepareInstall(files, of: theme) {
                 installChoice = choice
@@ -239,8 +260,8 @@ struct GalleryView: View {
 
     /// Whether this version of a theme (file, and theme in it) is in the library.
     private func isInstalled(_ option: ThemeOption) -> Bool {
-        guard let source = option.cape.source else { return false }
-        return model.library.capes(installedFromGalleryTheme: source.themeID).contains { cape in
+        guard let source = option.cape.source, let id = source.galleryID else { return false }
+        return model.library.capes(installedFromGalleryTheme: id).contains { cape in
             cape.source?.fileName == source.fileName && cape.source?.variant == source.variant
         }
     }
@@ -249,7 +270,7 @@ struct GalleryView: View {
 /// One theme in the grid: preview, name, author, what the grid is ordered by (downloads,
 /// date added, date changed or rating) and licence, and a mark when it is already in the library.
 private struct ThemeCard: View {
-    let theme: PlingTheme
+    let theme: GalleryTheme
     let isDownloading: Bool
     let installedCape: Cape?
     let hasUpdate: Bool
@@ -270,7 +291,7 @@ private struct ThemeCard: View {
                     if let installedCape {
                         InstalledBadge(hasUpdate: hasUpdate)
                             .padding(6)
-                            .help(hasUpdate ? "A newer version is on opendesktop.org; double-click to see what it changes"
+                            .help(hasUpdate ? "A newer version is on \(theme.site.name); double-click to see what it changes"
                                             : "In your library as “\(installedCape.name)”")
                     }
                 }
@@ -296,27 +317,30 @@ private struct ThemeCard: View {
     }
 
     /// The value the grid is ordered by, so that the order makes sense at a glance. By
-    /// name, the name says it already; the downloads show then, as by default.
+    /// name, the name says it already; the downloads show then, as by default. Nothing for
+    /// a catalogue that tells none of these (MaCursor's gallery).
     @ViewBuilder
     private var orderValue: some View {
         switch sort {
         case .newest where theme.created != nil:
             Label(theme.created!.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
-                .help("Added to opendesktop.org")
+                .help("Added to \(theme.site.name)")
         case .updated where theme.changed != nil:
             Label(theme.changed!.formatted(date: .abbreviated, time: .omitted), systemImage: "clock.arrow.circlepath")
-                .help("Last changed on opendesktop.org")
-        case .rating:
-            Label(theme.rating.formatted(.number.precision(.fractionLength(1))), systemImage: "star")
-                .help("Rating on opendesktop.org, out of 10")
+                .help("Last changed on \(theme.site.name)")
+        case .rating where theme.rating != nil:
+            Label(theme.rating!.formatted(.number.precision(.fractionLength(1))), systemImage: "star")
+                .help("Rating on \(theme.site.name), out of 10")
         default:
-            Label("\(theme.downloads.formatted(.number.notation(.compactName)))", systemImage: "arrow.down.circle")
-                .help("Downloads")
+            if let downloads = theme.downloads {
+                Label("\(downloads.formatted(.number.notation(.compactName)))", systemImage: "arrow.down.circle")
+                    .help("Downloads")
+            }
         }
     }
 }
 
-/// Marks a theme that is already in the library, and whether pling.com has a newer
+/// Marks a theme that is already in the library, and whether its catalogue has a newer
 /// version of it.
 private struct InstalledBadge: View {
     var hasUpdate = false
@@ -351,7 +375,7 @@ private struct LicenceBadge: View {
     }
 }
 
-/// A preview image from pling.com, with a placeholder while it loads or when it fails.
+/// A preview image from a catalogue, with a placeholder while it loads or when it fails.
 private struct ThemePreview: View {
     let url: URL?
 
@@ -376,7 +400,7 @@ private struct ThemePreview: View {
 /// A theme's previews, details, description and files.
 private struct ThemeDetailView: View {
     let model: AppModel
-    let theme: PlingTheme
+    let theme: GalleryTheme
     let gallery: CursorGallery
     /// Shows only this author's themes in the gallery.
     let onShowAuthor: (String) -> Void
@@ -384,13 +408,13 @@ private struct ThemeDetailView: View {
     let installedCape: Cape?
     /// The files capes in the library were installed from: only these say Install Again.
     let installedFiles: Set<String>
-    /// The newer file, when pling.com has one.
-    let update: PlingTheme.File?
+    /// The newer file, when the catalogue has one.
+    let update: GalleryTheme.File?
     let onShowInLibrary: (Cape) -> Void
-    let onShowUpdate: (PlingTheme.File) -> Void
+    let onShowUpdate: (GalleryTheme.File) -> Void
     /// Downloads every file and asks which versions to install, one or several.
     let onInstallSeveral: () -> Void
-    let onInstall: (PlingTheme.File) -> Void
+    let onInstall: (GalleryTheme.File) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openWindow) private var openWindow
     @State private var previewRequest: PreviewRequest?
@@ -413,7 +437,9 @@ private struct ThemeDetailView: View {
             Divider()
             HStack {
                 if let page = theme.detailPage {
-                    Link("Open on opendesktop.org", destination: page)
+                    Link("Open on \(theme.site.name)", destination: page)
+                } else {
+                    Link("Open \(theme.site.name)", destination: theme.site.homePage)
                 }
                 Spacer()
                 Button("Close") { dismiss() }
@@ -463,8 +489,12 @@ private struct ThemeDetailView: View {
                         .foregroundStyle(.tint)     // the line around it is grey
                         .help("Show all themes by \(theme.author)")
                     }
-                    Text("\(theme.downloads.formatted()) downloads")
-                    Text("rated \(theme.rating.formatted(.number.precision(.fractionLength(1)))) of 10")
+                    if let downloads = theme.downloads {
+                        Text("\(downloads.formatted()) downloads")
+                    }
+                    if let rating = theme.rating {
+                        Text("rated \(rating.formatted(.number.precision(.fractionLength(1)))) of 10")
+                    }
                 }
                 HStack(spacing: 12) {
                     if let created = theme.created {
@@ -573,12 +603,12 @@ private struct SearchFocus: ViewModifier {
 
 /// An installed theme and its newer file, for `UpdateView`.
 struct UpdateRequest: Identifiable {
-    let theme: PlingTheme
-    let file: PlingTheme.File
-    var id: Int { theme.id }
+    let theme: GalleryTheme
+    let file: GalleryTheme.File
+    var id: GalleryTheme.ID { theme.id }
 }
 
-/// What an update from pling.com changes in the installed cape, before anything is saved:
+/// What an update from a catalogue changes in the installed cape, before anything is saved:
 /// it downloads and converts the newer file, then shows the differences, each cursor old
 /// and new side by side.
 private struct UpdateView: View {
@@ -595,7 +625,7 @@ private struct UpdateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Update “\(request.theme.name)”")
                     .font(.title2.weight(.semibold))
-                Text("The new file on opendesktop.org is \(request.file.name). Updating replaces the cursors of “\(prepared?.installed.name ?? request.theme.name)”, your own changes to them too. The current state stays in the cape's history, so History → Restore takes the update back.")
+                Text("The new file on \(request.theme.site.name) is \(request.file.name). Updating replaces the cursors of “\(prepared?.installed.name ?? request.theme.name)”, your own changes to them too. The current state stays in the cape's history, so History → Restore takes the update back.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

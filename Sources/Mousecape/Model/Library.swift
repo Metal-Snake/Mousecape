@@ -52,20 +52,21 @@ final class Library {
 
     // MARK: - Installed from the gallery
 
-    /// The cape in the library that a pling.com theme was installed as (its `Source`); nil
+    /// The cape in the library that a gallery theme was installed as (its `Source`); nil
     /// when it was never installed, or the cape has been deleted since.
-    func cape(installedFromGalleryTheme id: Int) -> Cape? {
-        capes.first { $0.source?.site == CapeSource.plingSite && $0.source?.themeID == id }
+    func cape(installedFromGalleryTheme id: GalleryTheme.ID) -> Cape? {
+        capes.first { $0.source?.galleryID == id }
     }
 
-    /// Every cape installed from a pling.com theme: a theme can come in several versions.
-    func capes(installedFromGalleryTheme id: Int) -> [Cape] {
-        capes.filter { $0.source?.site == CapeSource.plingSite && $0.source?.themeID == id }
+    /// Every cape installed from a gallery theme: a theme can come in several versions.
+    func capes(installedFromGalleryTheme id: GalleryTheme.ID) -> [Cape] {
+        capes.filter { $0.source?.galleryID == id }
     }
 
-    /// The pling.com themes that capes in the library came from.
-    var installedGalleryThemes: [Int] {
-        Array(Set(capes.compactMap { $0.source?.site == CapeSource.plingSite ? $0.source?.themeID : nil })).sorted()
+    /// The themes of a catalogue that capes in the library came from, by key.
+    func installedGalleryThemes(from site: GallerySite) -> [GalleryTheme.ID] {
+        Array(Set(capes.compactMap { $0.source?.galleryID }.filter { $0.site == site }))
+            .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
     }
 
     /// Records a newer source file for a cape whose cursors it doesn't change ("Mark as Up
