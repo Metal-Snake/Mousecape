@@ -23,7 +23,18 @@ a real Mac.
       96 × 96 points at 1x, keeping artwork, hot spot and timing; on by default, only on
       that model. Not checked here: no MacBook Neo at hand, and unknown whether macOS 27
       still does it. GPL-3.0, so only the idea. Our padding would go in the engine at
-      apply time, not into the cape.
+      apply time, not into the cape. KKKKeybird confirmed the fix on a `Mac17,5` for
+      sdmj76/Mousecape-swiftUI (PR #42, issue #40: the cursor turns into the system's
+      arrow as soon as it moves); its v1.3.0 pads to 96 × 96 points, on by default on
+      that model.
+
+- [ ] **The cursor scale after waking from sleep.** wayou/Mousecape-TahoeSupport says the
+      window server puts back its own scale on wake, so its agent sets the user's scale
+      again on `NSWorkspaceDidWakeNotification` (at once, after 1 s and after 5 s) and
+      also checks it every 2 s. Our agent sets it only on display changes and at login.
+      Test on the real Mac (the VM doesn't sleep properly) whether macOS 27 resets it on
+      wake without a display change; if so, listen for wake too, which is cheap. A
+      two-second poll only if wake isn't enough. Original licence: code may be taken.
 
 - [ ] **Themes that aren't built yet: xcursorgen sources.** Old themes on opendesktop.org
       ship the sources that `xcursorgen` builds Xcursor files from, not the files: PNGs
@@ -99,7 +110,23 @@ there is no x86_64 build.
       27.0.1 that is exactly the set the fork handles today
       ([NOTES.md](NOTES.md#system-cursor-names)). When a future macOS adds more, use this
       list for backup, reset and syncing instead of the fixed one.
-- [ ] **Gallery follow-ups.** More sources than opendesktop.org.
+- [ ] **Gallery follow-ups.** More sources than opendesktop.org. Candidates:
+      - MaCursor's Theme Gallery (since v3.0.0): the release `gallery` of
+        writronic/MaCursor holds `gallery.json` (identifier, name, creator, file, picture,
+        `sha256`, size) with `.cursor` themes and a preview PNG each. We already import
+        `.cursor`. Check first under which licence the themes in its `themes/` folder are.
+      - cursors-4u.com, which SkillzNoLogic/Mousecape-modern offers as "Explore".
+- [ ] **Follow the system's pointer colours.** System Settings → Accessibility → Display →
+      Pointer outline and fill colour (`cursorIsCustomized`, `cursorFill`, `cursorOutline`
+      in `com.apple.universalaccess`) change only Apple's own cursors. wayou/Mousecape-
+      TahoeSupport tints a cape at apply time: dark pixels take the fill colour, light ones
+      the outline colour, blended by luminance, the wait cursor left alone; or own colours
+      per cape. The agent would have to poll, since no notification tells about the
+      change. Original licence: code may be taken.
+- [ ] **Hide the pointer while applying and resetting** (`CGSHideCursor`, then
+      `CGSShowCursor` only if hiding worked), so the cursors in between never show.
+      sdmj76/Mousecape-swiftUI does it (no clear licence: the idea only). Needs a look on
+      a real Mac first whether we flicker at all.
 - [ ] **Comments and reviews in the gallery.** The API gives them without logging in:
       `GET https://api.pling.com/ocs/v1/comments/data/1/<theme id>/0?format=json`
       (`&page=`, `&pagesize=`; type 1 is the only one it supports). Each comment has
@@ -138,8 +165,8 @@ there is no x86_64 build.
 
 ## Low priority
 
-Ideas from MaCursor's engine (GPL-3.0: the idea only, our own code). Only once everything
-above is done, or a real problem calls for them.
+Ideas from other engines, mostly MaCursor's (GPL-3.0: the idea only, our own code). Only
+once everything above is done, or a real problem calls for them.
 
 - [ ] **Reset from a stored copy of the system cursors**, not from backups registered in
       the window server ([NOTES.md](NOTES.md#registrations-last-for-the-session)). Once per
@@ -152,6 +179,10 @@ above is done, or a real problem calls for them.
 - [ ] **Guard against a cursor scale stuck at 16.** Capturing sets the scale to 16 and back;
       if it stops halfway, the scale stays at 16. Treat 16 as "not the user's choice" when
       reading the scale, as MaCursor does.
+- [ ] **Keep a backup whose restore failed.** A reset removes every backup it restored. If
+      registering the backup fails, the system cursor is lost until logout. sdmj76's engine
+      reads the restored cursor back and removes the backup only when frame count and
+      frame duration match (no clear licence: the idea only).
 - [ ] **Port the engine to Swift**, so the rules that exist twice (CLAUDE.md, "Logic that
       exists twice") exist once. Decided 2026-11-26: only when the benefit is big enough,
       e.g. when the engine needs a larger rework anyway; until then the agreement tests

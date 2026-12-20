@@ -1,6 +1,6 @@
 # Fork check
 
-Last check: 2026-11-25
+Last check: 2026-12-20
 
 Once a month, the projects related to this fork are checked for work worth taking: the
 original Mousecape and MaCursor with all their forks - forks of forks too, so
@@ -33,42 +33,44 @@ above is more than a month old.
 
 ## State
 
-Since 2026-11-28 the check also follows forks of forks. About 19 of them were never
-looked at (13 forks of AdamWawrzynkowskiGF/Mousecape-TahoeSupport, four of isandrel's and
-MoriMeina's Mousecape-swiftUI, one of Vanyoo/Mousecape); `changed` lists their branches as
-`new` at the next check.
-
-As of 2026-11-25:
+As of 2026-12-20 (the first check that also follows forks of forks):
 
 - **alexzielenski/Mousecape** (the original): no commits after `184f87b`.
-- **Forks of the original:** of 276, these have commits of their own:
-  - SnowGlow-aww: macOS 26/27 fixes, faster apply, bug fixes. Its findings are in
-    TODO.md (MightyMouse bounds, global unregister, backups, display changes, dumps,
-    `--create`).
-  - Alex-Simedrea: `ArrowS`/`IBeamS` and long animations; nothing new for us.
-  - AdamWawrzynkowskiGF/Mousecape-TahoeSupport, branch `TahoeSupport`: finds the arrow's
-    and I-beam's names through `CGSCursorNameForSystemCursor`, but also registers the
-    arrow as `ArrowCtx` and `IBeamXOR`, which can hold other artwork. Nothing to take.
-  - saltjsx: a fallback to `CGSGetRegisteredCursorImages` when capturing fails; capturing
-    works here.
-  - doctorllll (Windows import), chornthorn (SwiftUI port), MoriMeina and isandrel
-    (forks of Mousecape-swiftUI: Windows import, UI): nothing we lack.
-  - pulkitxm (new): the original's branches, unchanged.
-  - The rest only change build settings or signing.
-- **sdmj76/Mousecape-swiftUI:** a cape per light/dark appearance and cape switching in its
-  menu bar extra (both in TODO.md as ideas), Quick Look fixes, a new engine submodule
-  (sidebar UI). Forks: CX330-YCH (new) registers animations longer than 24 frames through
-  SkyLight's internal IPC call, found by per-build code digests, and reapplies the cape on
-  wake (the long animations are in TODO.md, low priority; for wake, our agent reapplies
-  on display changes); MicroSharpAnt (new) has nothing of its own.
-- **kwd421/macOS_Cursie:** since v1.0.10 only its website.
-- **Juwan-Hwang/macOS27-Cursors:** v1.0.1 fixes its Windows `.ani` files and Linux alias
-  links; `docs/MAPPING.md` unchanged.
-- **writronic/MaCursor** (GPL-3.0): v2.8.2 was analysed for the `.cursor` import and the
-  low-priority engine ideas in TODO.md. v2.8.5 adds a clipboard history (nothing for us);
-  after it, PR #47 pads cursor frames to 96 × 96 points on a MacBook Neo, where custom
-  cursors fall back to the system's (TODO.md, known issues), and the M3E themes moved
-  into its gallery.
-- **Forks of MaCursor:** of 13, these have commits of their own: EKIKOUKA (README only),
-  playagain96 and XDanfr (M3E themes, which MaCursor itself now ships) and gulzxeric
-  (PR #47 and its test branch).
+- **Forks of the original:** these have commits of their own:
+  - SnowGlow-aww: macOS 26/27 fixes, faster apply, bug fixes, Windows import. Its branches
+    were rewritten (new hashes, same commits); its findings are in TODO.md (MightyMouse
+    bounds, global unregister, backups, display changes, dumps, `--create`).
+  - wayou/Mousecape-TahoeSupport (new): sets the cursor scale again after waking from
+    sleep and checks it every 2 s, and tints capes with the system's pointer colours. Both
+    in TODO.md.
+  - SkillzNoLogic/Mousecape-modern (new): a SwiftUI rewrite with `.ani` import and an
+    "Explore" gallery from cursors-4u.com (TODO.md, gallery sources). It plays long
+    animations itself, frame by frame, and finds the cursor on screen by a hot spot moved
+    by 1/1024 point; our long animations work without that.
+  - AdamWawrzynkowskiGF/Mousecape-TahoeSupport and its forks (architaktus, Aintor,
+    Xinaction, emiliaartificer1, hudianlao48, orion1vi and others): the arrow and I-beam
+    registered under every name that `CGSCursorNameForSystemCursor` gives, including
+    `ArrowCtx` and `IBeamXOR`, which can hold other artwork. Nothing to take.
+  - Alex-Simedrea (`ArrowS`/`IBeamS`, long animations), saltjsx (a capture fallback),
+    doctorllll (Windows import), chornthorn (SwiftUI port): nothing new for us.
+  - Synaptic-Code, YanYangheng (new): UI, a bundled theme, a menu bar; nothing for us.
+  - The rest have no commits of their own or only change build settings, signing or CI.
+- **sdmj76/Mousecape-swiftUI** (no clear licence: ideas only), v1.3.0 and v1.3.1: canvas
+  padding on a MacBook Neo, confirmed on a `Mac17,5` (TODO.md, known issues); restores
+  checked before their backups are removed (TODO.md, low priority); the pointer hidden
+  while applying and resetting (TODO.md); cursor shadows, binary plist capes, a HEIC to
+  PNG fallback, apply progress. Its issue #27 (Windows Busy and Working swapped) doesn't
+  affect us: we map Busy to the wait cursor and Working in Background to cursor 4. Forks:
+  CX330-YCH (long animations through SkyLight's IPC, now also on macOS 15; merged into
+  sdmj76); wiggly-sheets (new: light/dark capes, MaCursor and Windows import, an engine
+  ported to Swift, a reset from the core cursors instead of backups, and "the window
+  server resets a scale below 0.5 to 1x", in NOTES.md); franklintra, LingXiFox and the
+  forks of isandrel and MoriMeina: nothing of their own.
+- **kwd421/macOS_Cursie**, **Juwan-Hwang/macOS27-Cursors:** no new commits.
+- **writronic/MaCursor** (GPL-3.0): v3.0.0 adds a new main window, a cursor highlight,
+  particles, a magnifier and a Theme Gallery (`gallery.json` in its release `gallery`,
+  `.cursor` files with checksums; TODO.md, gallery sources). Issue #52 (cursors blurry
+  when enlarged on 4K) is about low-resolution theme artwork.
+- **Forks of MaCursor:** EKIKOUKA (README only), playagain96 and XDanfr (M3E themes,
+  which MaCursor itself now ships) and gulzxeric (PR #47 and its test branch) have commits
+  of their own; the new forks (LuckyQ7, appbuilding2) have none.

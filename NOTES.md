@@ -133,6 +133,10 @@ largest size tried.
 - The cursor scale is the same setting as System Settings → Accessibility → Display →
   Pointer size.
 - On display changes, macOS 27 resets the scale to 1x.
+- Reported by others, not checked here: the window server also puts back its own scale
+  after waking from sleep (wayou/Mousecape-TahoeSupport), and it resets a scale below 0.5
+  to 1x (wiggly-sheets/Mousecape-swiftUI). Our slider starts at 1x, so the second doesn't
+  matter yet.
 - For comparison: Windows draws cursors at 32 × 32 pixels at the default pointer size,
   whatever the file's resolution. Linux (libXcursor) defaults to size 24, and 24 points
   match Apple's own arrow.
