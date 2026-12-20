@@ -28,16 +28,35 @@ final class CursorGallery {
     }
 
     /// The order of the themes on opendesktop.org; the gallery opens with the one chosen
-    /// last. MaCursor's gallery has only its own order, by name.
-    var sort: PlingCatalog.Sort = CursorGallery.savedSort {
+    /// last.
+    var sort: PlingCatalog.Sort = CursorGallery.savedSort(key: CursorGallery.sortKey, default: .popular) {
         didSet { UserDefaults.standard.set(sort.rawValue, forKey: Self.sortKey) }
     }
 
-    static let sortKey = "galleryOrder"
+    /// The order of MaCursor's gallery, which knows only names and (from its history) the
+    /// dates themes were added: `maCursorSorts`.
+    var maCursorSort: PlingCatalog.Sort = CursorGallery.savedSort(key: CursorGallery.maCursorSortKey, default: .name) {
+        didSet { UserDefaults.standard.set(maCursorSort.rawValue, forKey: Self.maCursorSortKey) }
+    }
 
-    /// The order chosen last (the API's name for it), or Most Downloaded.
-    static var savedSort: PlingCatalog.Sort {
-        UserDefaults.standard.string(forKey: sortKey).flatMap(PlingCatalog.Sort.init(rawValue:)) ?? .popular
+    static let sortKey = "galleryOrder"
+    static let maCursorSortKey = "galleryOrderMaCursor"
+    static let maCursorSorts: [PlingCatalog.Sort] = [.newest, .name]
+
+    /// The order chosen last (the API's name for it), or `fallback`.
+    static func savedSort(key: String, default fallback: PlingCatalog.Sort) -> PlingCatalog.Sort {
+        UserDefaults.standard.string(forKey: key).flatMap(PlingCatalog.Sort.init(rawValue:)) ?? fallback
+    }
+
+    /// The orders the catalogue shown offers.
+    var sorts: [PlingCatalog.Sort] {
+        site == .maCursor ? Self.maCursorSorts : PlingCatalog.Sort.allCases
+    }
+
+    /// The order of the catalogue shown.
+    var currentSort: PlingCatalog.Sort {
+        get { site == .maCursor ? maCursorSort : sort }
+        set { if site == .maCursor { maCursorSort = newValue } else { sort = newValue } }
     }
     var scope: Scope = .all
     /// Only this author's themes (pling.com user name, MaCursor's creator), or nil for
@@ -56,6 +75,14 @@ final class CursorGallery {
     /// MaCursor's index, read once while the window is open: it holds every theme, and
     /// search and filters work on it here.
     @ObservationIgnored private var maCursorIndex: [GalleryTheme]?
+    /// When MaCursor's themes were added, kept between launches (see `MaCursorHistory`).
+    @ObservationIgnored private var maCursorHistory = CursorGallery.storedHistory
+    @ObservationIgnored private var historyTask: Task<Void, Never>?
+    /// The visits before this one, by catalogue: the themes added since are marked New.
+    private(set) var previousVisits: [GallerySite: GalleryVisit] = [:]
+
+    static let historyKey = "galleryMaCursorHistory"
+    static let visitsKey = "galleryVisits"
 
     @ObservationIgnored private var nextPage = 0
     @ObservationIgnored private var loadTask: Task<Void, Never>?
@@ -105,6 +132,7 @@ final class CursorGallery {
             do {
                 let page = try PlingCatalog.page(from: try await Downloader.data(from: url, site: .pling))
                 guard !Task.isCancelled, generation == current else { return }
+                recordVisit(to: .pling, themes: [])
                 // A theme can move to another page between two requests; show it once.
                 let known = Set(themes.map(\.id))
                 themes += page.themes.filter { !known.contains($0.id) }
@@ -140,42 +168,138 @@ final class CursorGallery {
             }
             guard !Task.isCancelled, generation == current else { return }
             found = found.filter { $0.matches(search: search, author: author) }
-            themes = found.sorted { first, second in
-                switch sort {
-                case .popular: (first.downloads ?? 0) > (second.downloads ?? 0)
-                case .newest: (first.created ?? .distantPast) > (second.created ?? .distantPast)
-                case .updated: (first.changed ?? .distantPast) > (second.changed ?? .distantPast)
-                case .rating: (first.score ?? 0) > (second.score ?? 0)
-                case .name: first.name.localizedStandardCompare(second.name) == .orderedAscending
-                }
-            }
+            themes = Self.sorted(found, by: sort)
             totalCount = themes.count
             reachedEnd = true
         }
     }
 
+    /// Themes in the given order; ties, and themes without the value, by name.
+    static func sorted(_ themes: [GalleryTheme], by sort: PlingCatalog.Sort) -> [GalleryTheme] {
+        themes.sorted { first, second in
+            func byName() -> Bool { first.name.localizedStandardCompare(second.name) == .orderedAscending }
+            func compare<T: Comparable>(_ a: T?, _ b: T?) -> Bool {
+                switch (a, b) {
+                case let (a?, b?) where a != b: a > b
+                case (_?, nil): true
+                case (nil, _?): false
+                default: byName()
+                }
+            }
+            switch sort {
+            case .popular: return compare(first.downloads, second.downloads)
+            case .newest: return compare(first.created, second.created)
+            case .updated: return compare(first.changed, second.changed)
+            case .rating: return compare(first.score, second.score)
+            case .name: return byName()
+            }
+        }
+    }
+
+    /// Whether the theme came to its catalogue since the last visit.
+    func isNew(_ theme: GalleryTheme) -> Bool {
+        previousVisits[theme.site]?.isNew(theme) ?? false
+    }
+
+    /// Notes the visit to a catalogue the first time it shows this session. The visit read
+    /// before stays in `previousVisits` for the marks; the new one is stored at once, so
+    /// the marks go at the next launch, also if the app doesn't quit normally.
+    private func recordVisit(to site: GallerySite, themes: [GalleryTheme]) {
+        guard previousVisits[site] == nil else { return }
+        var stored = Self.storedVisits
+        let previous = stored[site.rawValue] ?? GalleryVisit()
+        previousVisits[site] = previous
+        stored[site.rawValue] = previous.visited(at: .now, site: site, themes: themes)
+        if let data = try? JSONEncoder().encode(stored) { UserDefaults.standard.set(data, forKey: Self.visitsKey) }
+    }
+
+    static var storedVisits: [String: GalleryVisit] {
+        UserDefaults.standard.data(forKey: visitsKey)
+            .flatMap { try? JSONDecoder().decode([String: GalleryVisit].self, from: $0) } ?? [:]
+    }
+
+    static var storedHistory: MaCursorHistory {
+        UserDefaults.standard.data(forKey: historyKey)
+            .flatMap { try? JSONDecoder().decode(MaCursorHistory.self, from: $0) } ?? MaCursorHistory()
+    }
+
     /// MaCursor's gallery: its index, read on the first load, filtered by the search, the
-    /// author and Installed. All on one page, in the index's order (by name).
+    /// author and Installed, all on one page. The dates come from the history, which is
+    /// brought up to date once a launch, after the themes show.
     private func loadMaCursor() {
-        let search = search, author = author, scope = scope
-        let installed = Set(installedThemeIDs(.maCursor))
         let current = generation
         loadTask = Task {
             defer { if generation == current { isLoading = false } }
             do {
                 let index = try await maCursorThemes()
                 guard !Task.isCancelled, generation == current else { return }
-                themes = index.filter { theme in
-                    theme.matches(search: search, author: author) && (scope == .all || installed.contains(theme.id))
-                }
-                totalCount = themes.count
-                reachedEnd = true
+                recordVisit(to: .maCursor, themes: index)
+                showMaCursorThemes()
+                updateMaCursorHistory()
             } catch is CancellationError {
             } catch let error as URLError where error.code == .cancelled {
             } catch {
                 if generation == current { errorMessage = error.localizedDescription }
             }
         }
+    }
+
+    /// The index read, with its dates, as the search, the author, Installed and the order
+    /// want it.
+    private func showMaCursorThemes() {
+        guard site == .maCursor, let maCursorIndex else { return }
+        let installed = Set(installedThemeIDs(.maCursor))
+        let shown = maCursorHistory.dated(maCursorIndex).filter { theme in
+            theme.matches(search: search, author: author) && (scope == .all || installed.contains(theme.id))
+        }
+        themes = Self.sorted(shown, by: maCursorSort)
+        totalCount = themes.count
+        reachedEnd = true
+    }
+
+    /// Reads the commits of MaCursor's history not read yet, once a launch, and shows the
+    /// dates when they change. It runs on its own, not cancelled by a reload. Failures are
+    /// quiet (GitHub allows only 60 requests an hour): the themes show without dates, and
+    /// the next launch tries again.
+    private func updateMaCursorHistory() {
+        guard historyTask == nil else { return }
+        historyTask = Task {
+            let updated = await Self.reading(maCursorHistory)
+            guard updated != maCursorHistory else { return }
+            maCursorHistory = updated
+            if let data = try? JSONEncoder().encode(updated) { UserDefaults.standard.set(data, forKey: Self.historyKey) }
+            showMaCursorThemes()
+        }
+    }
+
+    /// The history with the commits since its newest one read. They are read oldest first
+    /// and the reading stops at the first failure, so no older commit is ever skipped: the
+    /// next look starts after the newest one read.
+    private static func reading(_ known: MaCursorHistory) async -> MaCursorHistory {
+        var history = known
+        do {
+            var commits: [MaCursorHistory.Commit] = []
+            for page in 1...MaCursorHistory.maximumPages {
+                let url = MaCursorHistory.commitListURL(since: history.newestCommit, page: page)
+                let (found, isLastPage) = try MaCursorHistory.commits(from: try await Downloader.data(from: url, site: .maCursor))
+                commits += found
+                if isLastPage { break }
+            }
+            for commit in commits.sorted(by: { $0.date < $1.date }) where history.needsReading(commit) {
+                var changes: [MaCursorHistory.FileChange] = []
+                for page in 1...MaCursorHistory.maximumPages {
+                    let url = MaCursorHistory.commitURL(sha: commit.sha, page: page)
+                    let (found, isLastPage) = try MaCursorHistory.fileChanges(from: try await Downloader.data(from: url, site: .maCursor))
+                    changes += found
+                    if isLastPage { break }
+                }
+                history.record(commit, changes: changes)
+            }
+        } catch {
+            Logger(subsystem: "Mousecape", category: "gallery")
+                .info("MaCursor's history stopped: \(error.localizedDescription, privacy: .public)")
+        }
+        return history
     }
 
     /// MaCursor's index, from the copy read earlier unless `fresh`.

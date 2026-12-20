@@ -111,12 +111,14 @@ by, and the gallery keeps the order you chose. ⌘F jumps to the search field on
 and later. Double-click a theme to install it; click it for its previews, description,
 files, rating and licence. Click the author's name there, or choose **More by …** in a
 theme's context menu, to see all themes by that author; the x next to the name at the
-top shows everyone's again.
+top shows everyone's again. Themes added to a catalogue since your last visit carry a
+**New** mark.
 
 The menu at the top left switches to a second catalogue, the
 [MaCursor Gallery](https://github.com/writronic/MaCursor/releases/tag/gallery): about 100
 themes in MaCursor's `.cursor` format, many of them already drawn for macOS. It has no
-downloads, ratings or dates, so it shows its themes by name only; search, **Installed**,
+downloads or ratings, so it sorts by **Newest** (the day a theme was added to MaCursor's
+repository, taken from its history on GitHub) or by **Name**; search, **Installed**,
 **More by …**, **Preview…** and updates work as above. Most of its themes are converted
 from themes by others and name no licence: check the original theme's before you share
 or change one.
@@ -179,7 +181,10 @@ and are imported as untrusted like any other file. Themes that the catalogue kee
 of apps are not shown. The MaCursor Gallery is one index file in a GitHub release
 (`gallery.json` in writronic/MaCursor); Mousecape reads it, takes only plain file names
 from it and builds every link itself, and checks each theme against the index's SHA-256
-checksum.
+checksum. The dates come from the repository's history through GitHub's public API
+(api.github.com): about ten requests the first time, then one per launch, as only newer
+changes are asked for. GitHub allows 60 requests an hour without an account; if they run
+out, the themes show without dates until the next launch.
 
 ### Applying and checking
 

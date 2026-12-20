@@ -49,14 +49,12 @@ struct GalleryView: View {
                 .pickerStyle(.segmented)
                 .help("All themes in \(gallery.site.name), or those installed from there, to look for updates")
             }
-            // MaCursor's gallery has only its own order, by name.
-            if gallery.site == .pling {
-                ToolbarItem {
-                    Picker("Order", selection: $gallery.sort) {
-                        ForEach(PlingCatalog.Sort.allCases) { Text($0.title).tag($0) }
-                    }
-                    .help("Order of the themes")
+            ToolbarItem {
+                // Each catalogue offers the orders it has the values for.
+                Picker("Order", selection: $gallery.currentSort) {
+                    ForEach(gallery.sorts) { Text($0.title).tag($0) }
                 }
+                .help("Order of the themes")
             }
         }
         .onChange(of: gallery.site) {
@@ -64,7 +62,7 @@ struct GalleryView: View {
             gallery.author = nil
             gallery.reload()
         }
-        .onChange(of: gallery.sort) { gallery.reload() }
+        .onChange(of: gallery.currentSort) { gallery.reload() }
         .onChange(of: gallery.scope) { gallery.reload() }
         .onChange(of: gallery.author) { gallery.reload() }
         .task {
@@ -129,7 +127,7 @@ struct GalleryView: View {
                         let update = model.update(for: theme)
                         ThemeCard(theme: theme, isDownloading: gallery.downloading.contains(theme.id),
                                   installedCape: model.library.cape(installedFromGalleryTheme: theme.id),
-                                  hasUpdate: update != nil, sort: gallery.sort)
+                                  hasUpdate: update != nil, isNew: gallery.isNew(theme), sort: gallery.currentSort)
                             .onTapGesture(count: 2) {
                                 if let update {
                                     updateRequest = UpdateRequest(theme: theme, file: update)
@@ -274,6 +272,8 @@ private struct ThemeCard: View {
     let isDownloading: Bool
     let installedCape: Cape?
     let hasUpdate: Bool
+    /// Added to the catalogue since the last visit.
+    let isNew: Bool
     let sort: PlingCatalog.Sort
 
     var body: some View {
@@ -293,6 +293,13 @@ private struct ThemeCard: View {
                             .padding(6)
                             .help(hasUpdate ? "A newer version is on \(theme.site.name); double-click to see what it changes"
                                             : "In your library as “\(installedCape.name)”")
+                    }
+                }
+                .overlay(alignment: .topLeading) {
+                    if isNew {
+                        NewBadge()
+                            .padding(6)
+                            .help("Added to \(theme.site.name) since your last visit")
                     }
                 }
             Text(theme.name)
@@ -359,6 +366,19 @@ private struct InstalledBadge: View {
         .foregroundStyle(.white)
         .background(hasUpdate ? Color.blue : Color.green, in: Capsule())
         .shadow(radius: 2)
+    }
+}
+
+/// Marks a theme added to its catalogue since the last visit.
+private struct NewBadge: View {
+    var body: some View {
+        Label("New", systemImage: "sparkles")
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .foregroundStyle(.white)
+            .background(Color.indigo, in: Capsule())
+            .shadow(radius: 2)
     }
 }
 

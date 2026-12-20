@@ -97,6 +97,13 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
   and marks it Installed. The cape's `Source` holds `macursor`, `Haand`, the file name
   and the SHA-256. All 102 index entries pass the checks; Haand, Bibata Modern Ice and
   Anya convert without leaving out a cursor.
+- MaCursor Gallery dates: Newest puts alex, Cocoa, Luxus3-Hand, Mocha and Rusty
+  (28 Nov 2026) first, then the M3E themes (20 Nov 2026), each with its date. Reading the
+  history took 7 requests to api.github.com; the next launch took one.
+- New marks: with Mocha, Rusty and Cocoa removed from the stored visit, those three show
+  New. On opendesktop.org, with the last visit set 30 days back, the themes added since
+  (Bibata Aurora, HEXMask Frost, Rosier Emerald, …) show New. On a first visit nothing
+  does.
 
 **On macOS 15.8.3:**
 

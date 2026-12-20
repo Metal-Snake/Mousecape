@@ -111,8 +111,10 @@ Capes, themes and archives are untrusted input (see "Hardening" in CHANGES.md):
 - A save that can't keep the state it replaces must not overwrite anything.
 - The online gallery (`PlingCatalog`, `MaCursorGallery` and `CapeSource` in CapeKit,
   `CursorGallery` in the app) is the only network access. Its catalogues are
-  opendesktop.org (through api.pling.com) and MaCursor's gallery release on GitHub; take
-  no links from MaCursor's index, only plain names. It runs only while its window is open, follows HTTPS links only,
+  opendesktop.org (through api.pling.com) and MaCursor's gallery release on GitHub, with
+  its dates from api.github.com (`MaCursorHistory`, about 10 requests once, then one a
+  launch: keep it that cheap, the limit is 60 an hour); take no links from MaCursor's
+  index, only plain names. It runs only while its window is open, follows HTTPS links only,
   cleans file names from the catalogue, limits download sizes and checks checksums.
   Send nothing about the user (the User-Agent names only the app and its version).
 

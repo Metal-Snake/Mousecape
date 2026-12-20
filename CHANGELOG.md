@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The MaCursor Gallery sorts by **Newest**: the day each theme was added, taken from the
+  history of MaCursor's repository on GitHub, also shown on each theme. The history is
+  read once (about ten requests to api.github.com) and kept; later launches ask only for
+  newer changes, usually one request.
+- Themes added to a catalogue since your last visit carry a **New** mark: on
+  opendesktop.org by the date they were added, in the MaCursor Gallery by the themes
+  seen before.
+
 ## [3.9.0] - 2026-12-20
 
 ### Added

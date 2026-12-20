@@ -86,10 +86,11 @@ public struct GalleryTheme: Identifiable, Hashable, Sendable {
     public var rating: Double? { score.map { Double($0) / 10 } }
     /// The licence named in the tags, such as "GPL-3.0"; nil when none is named.
     public let licence: String?
-    /// When the theme was put on the catalogue; "Newest" sorts by this.
-    public let created: Date?
+    /// When the theme was put on the catalogue; "Newest" sorts by this. For MaCursor's
+    /// gallery it comes later, from the history (`MaCursorHistory`).
+    public internal(set) var created: Date?
     /// When it was last changed (a new file, a new description).
-    public let changed: Date?
+    public internal(set) var changed: Date?
     public let files: [File]
     /// The catalogue keeps this theme out of apps; it is only offered on the website.
     public let isExcludedFromApps: Bool
