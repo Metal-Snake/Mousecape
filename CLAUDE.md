@@ -72,6 +72,10 @@ Key facts:
   at launch and `mousecloak --repair-agent` (run by the cask after installing) put it
   back. Homebrew's sandbox can't load it, so after `brew upgrade` it starts at the next
   login or when the app opens.
+- **One process at a time.** The app, the agent and `mousecloak` all change the cursors, so
+  applying and resetting run inside `MCWithCursorLock` (`lock.m`, a file lock that nests).
+  Anything new that registers cursors or backups belongs inside it, and so does reading
+  which cape to apply.
 - **Window server limits** shape much of the code. macOS's registration call allows at
   most 24 frames (`CapeCursor.maximumFrameCount`), a check in SkyLight's client code.
   `longanim.m` goes past it when a test registration works, up to 256 frames and 2^24

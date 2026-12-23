@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reporting that they could not be reset.
 - When a reset can't bring back the arrow, the backups of the other cursors are kept.
   They were removed, so later resets couldn't bring those cursors back until logout.
+- The app, the background agent and `mousecloak` wait for each other when they change the
+  cursors. Applying during a display change could back up a cape as the system's cursors.
+- The background agent ignores other users: with fast user switching and left-handed mode,
+  another user logging in made it reset your cape and forget it.
 - Capturing the current cursors no longer leaks the memory of their images.
 - `mousecloak --scale` refuses zero, negative values and `nan`.
 

@@ -10,6 +10,7 @@
 #import "backup.h"
 #import "apply.h"
 #import "MCPrefs.h"
+#import "lock.h"
 
 NSString *restoreStringForIdentifier(NSString *identifier) {
     return [identifier substringFromIndex:28];
@@ -127,7 +128,7 @@ static BOOL removeExtraCursor(NSString *ident) {
     return NO;
 }
 
-BOOL resetAllCursors() {
+static BOOL resetAllCursorsLocked(void) {
     // Back up first. Without backups nothing has been applied in this login session yet,
     // so the cursors on screen are the system's own; backing them up only afterwards would
     // capture what this reset puts in place of missing backups (the Wait fallback below).
@@ -218,4 +219,8 @@ BOOL resetAllCursors() {
     }
     MMLog(BOLD GREEN "Successfully restored all cursors." RESET);
     return YES;
+}
+
+BOOL resetAllCursors(void) {
+    return MCWithCursorLock(^BOOL { return resetAllCursorsLocked(); });
 }

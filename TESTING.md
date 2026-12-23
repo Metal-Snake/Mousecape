@@ -35,6 +35,11 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
 - The app with long animations (on macOS 15.8.3): a 48-frame cursor has no warning and a
   frame stepper; a 300-frame one says it is reduced to 150, offers "Reduce to 150", and
   the frame chooser keeps every 2nd frame (150), with "Spread 256 evenly" and "First 256".
+- Hostile capes and the reset (on macOS 15.8.5, with `mousecloak`): a cape whose cursor is
+  named like a backup is refused and changes nothing; a cursor under a made-up name is
+  gone after a reset; a reset whose arrow fails (simulated) keeps all nine backups, and
+  the next one brings everything back; six applies and resets, three at a time, leave the
+  backups as they were.
 - Homebrew (on macOS 15.8.3, Homebrew 7.0.16): installing 3.4.0 from the tap, then
   upgrading to local test builds whose cask runs `mousecloak --repair-agent`: the old
   version's uninstall removes the agent's plist, the new version writes it again for
@@ -303,6 +308,11 @@ a manual test. What these tests found out about macOS is in [NOTES.md](NOTES.md)
 - [ ] **History after importing again:** the History sheet of a replaced cape should list
       the old original and the edited state, and restore either. The files are checked
       (above), not the sheet.
+- [ ] **Fast user switching** in left-handed mode with a cape applied: switch to another
+      user and back; the cape should still be there and marked as applied. Only the check
+      of the user name is covered by `swift test`.
+- [ ] **The new reset on macOS 27**, with `ArrowS`/`IBeamS` registered: apply, reset, apply
+      another cape, reset; `mousecloak --list` should show the system's cursors.
 - [ ] **macOS 26.** Tested on 15.6 and 27.x only.
 
 ## Tools

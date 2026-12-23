@@ -14,6 +14,7 @@
 #import "NSBitmapImageRep+ColorSpace.h"
 #import "longanim.h"
 #import "validate.h"
+#import "lock.h"
 
 // Rebuilds each vertically stacked sheet from the frames at `indices` (in that order,
 // repeats allowed), `count` frames in all. Nil if a sheet can't hold its frames, or would
@@ -337,7 +338,7 @@ BOOL applyCapeForIdentifier(NSDictionary *cursor, NSString *identifier, BOOL res
     return applyCursorForIdentifier(count, duration, hotSpot, size, sheets, identifier, 0);
 }
 
-BOOL applyCape(NSDictionary *dictionary) {
+static BOOL applyCapeLocked(NSDictionary *dictionary) {
     @autoreleasepool {
         NSDictionary *allCursors = dictionary[MCCursorDictionaryCursorsKey];
         NSString *name = [dictionary[MCCursorDictionaryCapeNameKey] description];
@@ -478,6 +479,10 @@ BOOL applyCape(NSDictionary *dictionary) {
     }
 }
 
+BOOL applyCape(NSDictionary *dictionary) {
+    return MCWithCursorLock(^BOOL { return applyCapeLocked(dictionary); });
+}
+
 BOOL applyCapeAtPath(NSString *path) {
     NSDictionary *cape = [NSDictionary dictionaryWithContentsOfFile:path];
     if (cape)
@@ -486,7 +491,7 @@ BOOL applyCapeAtPath(NSString *path) {
     return NO;
 }
 
-BOOL applyDefaultCursors(void) {
+static BOOL applyDefaultCursorsLocked(void) {
     BOOL reset = resetAllCursors();
     if (!MCFlag(MCPreferencesHandednessKey))
         return reset;
@@ -494,7 +499,7 @@ BOOL applyDefaultCursors(void) {
     // Left-handed: register mirrored copies of the system's pointers, taken from what the
     // reset just put back. The backups keep the unmirrored ones for the next reset.
     backupAllCursors();
-    NSMutableArray *identifiers = [MCPointerCursorIdentifiers() mutableCopy];
+    NSMutableArray *identifiers = [[MCPointerCursorIdentifiers() mutableCopy] autorelease];
     for (NSUInteger i = 0; extraCursors[i] != nil; i++) {
         bool registered = false;
         MCIsCursorRegistered(CGSMainConnectionID(), (char *)extraCursors[i].UTF8String, &registered);
@@ -521,4 +526,8 @@ BOOL applyDefaultCursors(void) {
     if (failed)
         MMLog(BOLD RED "Could not mirror %lu cursors" RESET, (unsigned long)failed);
     return reset && failed == 0;
+}
+
+BOOL applyDefaultCursors(void) {
+    return MCWithCursorLock(^BOOL { return applyDefaultCursorsLocked(); });
 }

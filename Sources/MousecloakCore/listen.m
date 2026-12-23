@@ -14,6 +14,7 @@
 #import "CGSInternal/CGSCursor.h"
 #import <Cocoa/Cocoa.h>
 #import "scale.h"
+#import "lock.h"
 
 NSString *appliedCapePathForUser(NSString *user) {
     NSString *home = NSHomeDirectoryForUser(user);
@@ -27,12 +28,20 @@ NSString *appliedCapePathForUser(NSString *user) {
 // What the user set up: the applied cape, or with none, the macOS cursors (mirrored in
 // left-handed mode; untouched otherwise).
 static BOOL applySetupForUser(NSString *user) {
-    NSString *path = appliedCapePathForUser(user);
-    if (path)
-        return applyCapeAtPath(path);
-    if (MCFlag(MCPreferencesHandednessKey))
-        return applyDefaultCursors();
-    return YES;
+    // Which cape is read under the lock too: while waiting for the app to apply another
+    // one, the agent would otherwise go on to bring back the one before.
+    return MCWithCursorLock(^BOOL {
+        NSString *path = appliedCapePathForUser(user);
+        if (path)
+            return applyCapeAtPath(path);
+        if (MCFlag(MCPreferencesHandednessKey))
+            return applyDefaultCursors();
+        return YES;
+    });
+}
+
+BOOL MCIsOwnConsoleUser(NSString *user) {
+    return [user isEqualToString:NSUserName()];
 }
 
 static void UserSpaceChanged(SCDynamicStoreRef	store, CFArrayRef changedKeys, void *info) {
@@ -40,7 +49,9 @@ static void UserSpaceChanged(SCDynamicStoreRef	store, CFArrayRef changedKeys, vo
     
     MMLog("Current user is %s", [(__bridge NSString *)currentConsoleUser UTF8String]);
     
-    if (!currentConsoleUser || CFEqual(currentConsoleUser, CFSTR("loginwindow"))) {
+    // Another user's settings can't be read from here, so their switch looked like "no cape":
+    // in left-handed mode the agent then reset this user's cape and forgot it.
+    if (!MCIsOwnConsoleUser((__bridge NSString *)currentConsoleUser)) {
         if (currentConsoleUser)
             CFRelease(currentConsoleUser);
         return;

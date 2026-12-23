@@ -15,3 +15,6 @@ Examples/Local/
 
 # Local scratch files
 scratchpad/
+
+# Notes for the maintainer only
+USER.md
