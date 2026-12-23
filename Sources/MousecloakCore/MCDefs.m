@@ -153,7 +153,7 @@ NSDictionary *capeWithIdentifier(NSString *identifier) {
     CGFloat frameDuration;
     CGPoint hotSpot;
     CGSize size;
-    CFArrayRef representations;
+    CFArrayRef representations = NULL;
     bool registered = false;
     
     MCIsCursorRegistered(CGSMainConnectionID(), (char *)identifier.UTF8String, &registered);
@@ -167,8 +167,11 @@ NSDictionary *capeWithIdentifier(NSString *identifier) {
         error = CoreCursorCopyImages(CGSMainConnectionID(), [[identifier pathExtension] intValue], &representations, &size, &hotSpot, &frameCount, &frameDuration);
     }
     
-    if (error || !representations || !CFArrayGetCount(representations))
+    if (error || !representations || !CFArrayGetCount(representations)) {
+        if (representations)
+            CFRelease(representations);
         return nil;
+    }
     
     NSDictionary *dict = @{MCCursorDictionaryFrameCountKey: @(frameCount), MCCursorDictionaryFrameDuratiomKey: @(frameDuration), MCCursorDictionaryHotSpotXKey: @(hotSpot.x), MCCursorDictionaryHotSpotYKey: @(hotSpot.y), MCCursorDictionaryPointsWideKey: @(size.width), MCCursorDictionaryPointsHighKey: @(size.height), MCCursorDictionaryRepresentationsKey: (__bridge NSArray *)representations};
     

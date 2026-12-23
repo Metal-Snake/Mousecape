@@ -8,6 +8,7 @@
 
 #import "MCDefs.h"
 #import "create.h"
+#import "scale.h"
 #import "NSCursor_Private.h"
 #import "NSBitmapImageRep+ColorSpace.h"
 
@@ -173,7 +174,7 @@ NSDictionary *createCapeFromMightyMouse(NSDictionary *mightyMouse, NSDictionary 
 }
 
 NSDictionary *processedCapeWithIdentifier(NSString *identifier) {
-    NSMutableDictionary *dict = capeWithIdentifier(identifier).mutableCopy;
+    NSMutableDictionary *dict = [capeWithIdentifier(identifier).mutableCopy autorelease];
     if (!dict)
         return nil;
     
@@ -182,7 +183,7 @@ NSDictionary *processedCapeWithIdentifier(NSString *identifier) {
     
     for (id image in cursors) {
         CGImageRef im = (__bridge CGImageRef)image;
-        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithCGImage:im];
+        NSBitmapImageRep *rep = [[[NSBitmapImageRep alloc] initWithCGImage:im] autorelease];
     
         reps[reps.count] = pngDataForImage(rep.ensuredSRGBSpace);
     }
@@ -201,8 +202,7 @@ static void finishDump(float originalScale) {
 BOOL dumpCursorsToFile(NSString *path, BOOL (^progress)(NSUInteger current, NSUInteger total)) {
     MMLog("Dumping cursors...");
         
-    float originalScale;
-    CGSGetCursorScale(CGSMainConnectionID(), &originalScale);
+    float originalScale = cursorScale();
     
     CGSSetCursorScale(CGSMainConnectionID(), 16.0);
     CGSHideCursor(CGSMainConnectionID());
@@ -273,8 +273,7 @@ BOOL dumpCursorsToFolder(NSString *path, BOOL (^progress)(NSUInteger current, NS
     
     MMLog("Dumping cursors...");
     
-    float originalScale;
-    CGSGetCursorScale(CGSMainConnectionID(), &originalScale);
+    float originalScale = cursorScale();
     
     CGSSetCursorScale(CGSMainConnectionID(), 16.0);
     CGSHideCursor(CGSMainConnectionID());

@@ -11,14 +11,14 @@
 #import "MCPrefs.h"
 
 float cursorScale() {
-    float value;
+    float value = 1;     // stays if the window server doesn't answer
     CGSGetCursorScale(CGSMainConnectionID(), &value);
     return value;
 }
 
 float defaultCursorScale() {
     float scale = [MCDefault(MCPreferencesCursorScaleKey) floatValue];
-    if (scale < .5 || scale > 16)
+    if (!(scale >= .5 && scale <= 16))      // NaN included
         scale = 1;
     return scale;
 }
@@ -30,7 +30,7 @@ float preferredCursorScale() {
 }
 
 BOOL setCursorScale(float dbl) {
-    if (dbl > 32) {
+    if (!(dbl > 0 && dbl <= 32)) {      // NaN included
         MMLog("Not a good idea...");
         return NO;
     } else if (CGSSetCursorScale(CGSMainConnectionID(), dbl) == noErr) {
