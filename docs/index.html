@@ -12,7 +12,6 @@
 <meta property="og:url" content="https://metal-snake.github.io/Mousecape/">
 <meta property="og:image" content="https://metal-snake.github.io/Mousecape/site/mascot.png">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1559c7">
 <link rel="icon" type="image/png" href="site/favicon.png">
 <link rel="preload" href="site/Gabarito.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="site/style.css">
@@ -35,46 +34,15 @@
       <p>Mousecape swaps the macOS cursors for ones you like: themes made for Mac, Windows or Linux, or your own. The originals come back with one click.</p>
       <div class="actions">
         <a class="button primary" href="https://github.com/Metal-Snake/Mousecape/releases/latest">Download Mousecape</a>
-        <a class="button quiet" href="#try" id="quick-try">Try a cape on this page</a>
+        <a class="button quiet" href="#install">How to install</a>
       </div>
       <p class="needs">Free for personal use. Needs macOS 14 or later and Apple silicon.</p>
     </div>
     <img class="mascot" src="site/mascot.png" width="1000" height="1000" alt="Mousecape's mascot: a white mouse in a blue suit and a red cape, flying fist first">
   </div>
-  <svg class="hem" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 62C210 4 390 8 620 58S1090 120 1440 24V171H0Z"/>
-    <path class="below" d="M0 116C80 158 120 172 250 132S490 84 640 128 860 178 1050 150 1290 174 1440 100V171H0Z"/>
-  </svg>
 </header>
 
 <main>
-  <section class="try" id="try" aria-labelledby="try-title">
-    <div class="wrap try-grid">
-      <div>
-        <h2 id="try-title">Try one on</h2>
-        <p class="for-pointer">Pick a cape and your pointer changes on this page. Mousecape does the same for your whole Mac.</p>
-        <p class="for-touch">Pick a cape to see it here. On a Mac, your pointer would change right on this page.</p>
-        <form id="demo">
-          <fieldset class="capes">
-            <legend>Cape</legend>
-            <label><input type="radio" name="cape" value="none" checked><span>Your own</span></label>
-            <label><input type="radio" name="cape" value="caped"><span>Caped</span></label>
-            <label><input type="radio" name="cape" value="boots"><span>Boots</span></label>
-            <label><input type="radio" name="cape" value="svanslos"><span>Svanslös</span></label>
-          </fieldset>
-          <label class="size" for="size">Size <output id="size-value" for="size">1.5x</output></label>
-          <input type="range" id="size" min="1" max="4" step="0.25" value="1.5">
-          <label class="switch"><input type="checkbox" id="left"> Left-handed</label>
-        </form>
-        <p class="credit">Svanslös by <a href="http://maxrudberg.com/">Max Rudberg</a> comes with the source as an example. Caped and Boots were drawn for this page.</p>
-      </div>
-      <div class="stage" id="stage">
-        <img id="preview" alt="" hidden>
-        <p id="stage-note" aria-live="polite">Pick a cape first</p>
-      </div>
-    </div>
-  </section>
-
   <section class="features wrap" id="features" aria-labelledby="gallery-title">
     <div class="intro">
       <h2 id="gallery-title">About 1,300 themes, one window</h2>
