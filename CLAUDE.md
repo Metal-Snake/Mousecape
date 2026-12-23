@@ -94,6 +94,9 @@ checks that they agree. If you change one side, change the other in the same com
   `CapeCursor.frameLimit(pixelsPerFrame:longAnimations:)` / `pixelsPerFrame`
 - core cursors 0 and 1 as the arrow and the I-beam: `MCBaseCursorForCoreAlias` ↔ `CursorNames.coreAliases`
 - a mirrored animation played backwards: `MCReversesWhenMirrored` ↔ `CapeCursor.reversesWhenMirrored`
+- the limits for a cursor's numbers and its reserved names: `MCCursorProblem` /
+  `MCMaximumPoints` / `MCIsReservedCursorName` ↔ `CapeCursor.init(identifier:propertyList:)` /
+  `maximumPoints` / `isReservedIdentifier`
 - a cape drawn for the left hand (its arrow's hot spot): `MCHotSpotIsLeftHanded` /
   `MCCapeIsDrawnLeftHanded` ↔ `CapeCursor.pointsLikeLeftHandedArrow` / `Cape.isDrawnLeftHanded`
 
@@ -107,6 +110,9 @@ Capes, themes and archives are untrusted input (see "Hardening" in CHANGES.md):
   which enforces `maximumPixels`, rather than decoding directly. The `.ani` step count and
   the size of PNGs in `.cur` files are also bounded, as is the number of themes taken
   from one archive (`ThemeImport.maximumThemes`).
+- The engine reads cape files itself, so `applyCape` checks every cursor with
+  `MCCursorProblem` (`validate.m`) before anything on screen changes. A new key it reads
+  needs a check there.
 - Ignore symlinks in themes that point outside the theme folder.
 - A save that can't keep the state it replaces must not overwrite anything.
 - The online gallery (`PlingCatalog`, `MaCursorGallery` and `CapeSource` in CapeKit,

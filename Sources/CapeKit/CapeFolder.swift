@@ -128,7 +128,7 @@ public enum CapeFolder {
         for cursorFolder in entries.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
             guard (try? cursorFolder.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { continue }
             let identifier = cursorFolder.lastPathComponent
-            guard Cape.isValidIdentifier(identifier) else {
+            guard Cape.isValidIdentifier(identifier), !CapeCursor.isReservedIdentifier(identifier) else {
                 notes.append(String(localized: "Skipped the folder \(identifier): not a valid cursor identifier."))
                 continue
             }

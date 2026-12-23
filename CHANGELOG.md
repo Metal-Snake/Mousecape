@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- A cape can no longer replace Mousecape's backups of the system cursors by naming its
+  cursors like them, which made a reset bring back the cape's image until logout.
+- Capes with absurd frame counts or frame durations no longer overflow memory in the
+  engine or crash the app (which then crashed at every launch), and damaged images or
+  values of the wrong type no longer crash the engine. Such cursors are skipped and named;
+  a cape without any usable cursor leaves the cursors on screen alone.
+- The size limit for images also holds when applying a cape, not only when showing it.
+
 ## [3.9.1] - 2026-12-20
 
 Completes the MaCursor Gallery of 3.9.0.

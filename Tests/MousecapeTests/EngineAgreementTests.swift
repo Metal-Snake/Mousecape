@@ -1,7 +1,8 @@
-import Foundation
+import AppKit
 import Testing
 import CapeKit
 import MousecloakCore
+import TestSupport
 
 /// CapeKit predicts what the engine does; these keep the two in step.
 @Test func pointerListMatchesEngine() {
@@ -54,6 +55,9 @@ private let timingCases: [[Double]] = [
     Array(repeating: 0.1, count: 10) + Array(repeating: 0.01, count: 20),
     [0.033, 0.017, 0.1, 0.25, 0.005],
     [0.005, 0.5],                                                       // exact but too short: sampled
+    [1e300, 2.0 / 60],                                                  // once overflowed the frame count
+    [2.0 / 60, .infinity], [5_000, 7_200], [1e300, 1e300],              // longer than a frame counts
+    [0.1, .nan], [0.1, 0], [0.1, -1],                                   // unusable: no frames
     [0.165, 0.08, 0.085, 0.6, 0.35],                                    // a long loop, fewer slots than the limit
 ]
 
@@ -65,6 +69,7 @@ func framesByTimeMatchesEngine(durations: [Double], limit: Int) {
     let expected = FrameSelection.byTime(durations: durations, count: limit)
     let frames: [Int] = indices[..<count].map { Int($0) }
     #expect(frames == expected.frames)
+    if frames.isEmpty { return }        // the engine sets no duration then
     #expect(abs(Double(duration) - expected.duration) < 1e-9)
 }
 
@@ -91,4 +96,85 @@ func reverseRuleMatchesEngine(frames: Int, flag: Bool?) {
     let cape = Cape(identifier: "test", name: "T", author: "", cursors: [cursor])
     let dict = (cape.propertyList["Cursors"] as? [String: Any])?[cursor.identifier] as? [String: Any] ?? [:]
     #expect(MCReversesWhenMirrored(dict) == cursor.reversesWhenMirrored)
+}
+
+// MARK: - Hostile capes
+
+/// One cursor of a cape file that both sides accept, for the tests to break.
+private func cursorEntry(_ changes: [String: Any] = [:]) -> [String: Any] {
+    let entry: [String: Any] = [
+        "FrameCount": 2, "FrameDuration": 0.1, "HotSpotX": 1, "HotSpotY": 1, "PointsWide": 8, "PointsHigh": 8,
+        "Representations": [pngImage(width: 8, height: 16)],
+    ]
+    return entry.merging(changes) { _, new in new }
+}
+
+private func capeKitAccepts(_ name: String, _ entry: Any) -> Bool {
+    (try? Cape(propertyList: ["Identifier": "test", "Cursors": [name: entry]])) != nil
+}
+
+/// Values out of range, some of which crashed the app or overflowed a buffer in the engine.
+private let changedValues: [(key: String, value: Double, accepted: Bool)] = [
+    ("FrameCount", 2, true), ("FrameCount", 0, true), ("FrameCount", -1, true),      // still cursors
+    ("FrameCount", 1e300, false), ("FrameCount", 0x1p61, false), ("FrameCount", .infinity, false), ("FrameCount", .nan, false),
+    ("PointsWide", 4096, true), ("PointsWide", 4097, false), ("PointsWide", 0, false), ("PointsHigh", -8, false),
+    ("PointsHigh", .infinity, false), ("PointsHigh", .nan, false),
+    ("HotSpotX", -1, true), ("HotSpotX", 1e300, false), ("HotSpotY", .nan, false), ("LeftHandedHotSpotX", .infinity, false),
+    ("FrameDuration", 0, true), ("FrameDuration", .infinity, false), ("FrameDuration", .nan, false),
+]
+
+@Test(arguments: changedValues.indices)
+func numberLimitsMatchEngine(index: Int) {
+    let (key, value, accepted) = changedValues[index]
+    let entry = cursorEntry([key: value])
+    #expect((MCCursorProblem("com.apple.cursor.4", entry) == nil) == accepted, "engine: \(key) \(value)")
+    #expect(capeKitAccepts("com.apple.cursor.4", entry) == accepted, "CapeKit: \(key) \(value)")
+}
+
+@Test func pointLimitMatchesEngine() {
+    #expect(MCMaximumPoints == CapeCursor.maximumPoints)
+}
+
+/// A cape must not register cursors under the names of the engine's backups.
+@Test(arguments: [("com.alexzielenski.mousecape.com.apple.coregraphics.Arrow", true), ("com.alexzielenski.mousecape.", true),
+                  ("com.alexzielenski.other", false), ("com.apple.coregraphics.Arrow", false)])
+func reservedNamesMatchEngine(name: String, reserved: Bool) {
+    #expect(MCIsReservedCursorName(name) == reserved)
+    #expect(CapeCursor.isReservedIdentifier(name) == reserved)
+    #expect((MCCursorProblem(name, cursorEntry()) != nil) == reserved)
+    #expect(capeKitAccepts(name, cursorEntry()) == !reserved)
+}
+
+/// Wrong types and unusable images, which made the engine throw or take gigabytes.
+@Test func engineRefusesBrokenCursors() {
+    let name = "com.apple.cursor.4", image = pngImage(width: 8, height: 16)
+    #expect(MCCursorProblem(name, cursorEntry()) == nil)
+    #expect(MCCursorProblem(name, "text") != nil)
+    #expect(MCCursorProblem("../x", cursorEntry()) != nil)
+    let broken: [[String: Any]] = [
+        ["FrameCount": "2"], ["PointsWide": "8"], ["HotSpotX": [1]],
+        ["Representations": "text"], ["Representations": [Any]()], ["Representations": ["text"]],
+        ["Representations": [Data("no image".utf8)]], ["Representations": [image, Data()]],
+        ["Representations": Array(repeating: image, count: 65)],
+        ["FrameCount": 17],                                              // more frames than rows
+        ["LeftHandedRepresentations": [Data("no image".utf8)]],
+    ]
+    for changes in broken {
+        #expect(MCCursorProblem(name, cursorEntry(changes)) != nil, "\(changes.keys)")
+    }
+}
+
+/// An empty grey PNG: small as a file, however many pixels it has.
+private func greyImage(width: Int, height: Int) -> Data {
+    let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+    return NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
+}
+
+@Test func engineRefusesImagesOverTheLimit() {
+    let name = "com.apple.cursor.4"
+    let large = greyImage(width: 7_100, height: 7_100), fitting = greyImage(width: 700, height: 700)
+    #expect(MCImagePixelSize(large) == CGSize(width: 7_100, height: 7_100))
+    #expect(MCCursorProblem(name, cursorEntry(["Representations": [large]])) == "an image is too large")
+    #expect(MCCursorProblem(name, cursorEntry(["Representations": [fitting]])) == nil)
 }

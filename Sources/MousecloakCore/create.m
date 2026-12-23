@@ -333,6 +333,8 @@ extern void exportCape(NSDictionary *cape, NSString *destination) {
     [manager createDirectoryAtPath:destination withIntermediateDirectories:YES attributes:nil error:nil];
 
     NSDictionary *cursors = cape[MCCursorDictionaryCursorsKey];
+    if (![cursors isKindOfClass:[NSDictionary class]])
+        return;
     for (NSString *key in cursors) {
         // Keys become file names; one like "../x" would write outside the destination.
         if (!MCIsSafeIdentifier(key)) {
@@ -340,7 +342,10 @@ extern void exportCape(NSDictionary *cape, NSString *destination) {
             continue;
         }
         // Capes store PNG or TIFF; the files are named .png, so they have to be PNG.
-        NSArray *reps = cursors[key][MCCursorDictionaryRepresentationsKey];
+        NSDictionary *cursor = cursors[key];
+        NSArray *reps = [cursor isKindOfClass:[NSDictionary class]] ? cursor[MCCursorDictionaryRepresentationsKey] : nil;
+        if (![reps isKindOfClass:[NSArray class]])
+            continue;
         for (NSUInteger idx = 0; idx < reps.count; idx++) {
             NSData *png = MCPNGDataFromImageData(reps[idx]);
             if (!png) {

@@ -94,6 +94,9 @@ extern NSDictionary *capeWithIdentifier(NSString *identifier);
 extern void CGImageWriteToFile(CGImageRef image, CFStringRef path);
 extern NSData *pngDataForImage(id image);
 extern const NSUInteger MCMaximumImagePixels;
+// Width and height of an image in pixels, read from its header without decoding it; zero if
+// `data` isn't an image. The same as CursorSheet.pixelSize in CapeKit.
+extern CGSize MCImagePixelSize(id data);
 extern NSData *MCPNGDataFromImageData(id data);
 extern NSString *MMGet(NSString *prompt);
 

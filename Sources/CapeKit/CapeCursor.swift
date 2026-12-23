@@ -64,14 +64,36 @@ public struct CapeCursor: Identifiable, Equatable, Sendable {
         }
     }
 
+    /// The largest cursor size and the farthest hot spot, in points; far above any real
+    /// cursor. The same as `MCMaximumPoints` in the engine.
+    public static let maximumPoints = 4096.0
+
+    /// Whether a cursor name is one the engine keeps its backups of the system cursors
+    /// under. A cape using one would replace the backup, and a reset would bring back the
+    /// cape's image. The same rule as `MCIsReservedCursorName` in the engine.
+    public static func isReservedIdentifier(_ identifier: String) -> Bool {
+        identifier.hasPrefix("com.alexzielenski.mousecape.")
+    }
+
     static func average(_ durations: [Double]) -> Double {
         durations.reduce(0, +) / Double(max(durations.count, 1))
     }
 
     init(identifier: String, propertyList dict: [String: Any]) throws {
         func number(_ key: String) -> Double? { (dict[key] as? NSNumber)?.doubleValue }
+        /// Whether a value is missing or at most `limit` from zero (false for NaN).
+        func isUsable(_ key: String, within limit: Double) -> Bool { number(key).map { abs($0) <= limit } ?? true }
+        // Capes are untrusted: numbers this large (or infinite) crash or overflow later. The
+        // engine has the same limits (MCCursorProblem).
+        guard !Self.isReservedIdentifier(identifier),
+              [Key.hotSpotX, Key.hotSpotY, Key.leftHandedHotSpotX, Key.leftHandedHotSpotY]
+                  .allSatisfy({ isUsable($0, within: Self.maximumPoints) }),
+              isUsable(Key.frameCount, within: Double(CursorSheet.maximumPixels)),
+              isUsable(Key.frameDuration, within: .greatestFiniteMagnitude) else {
+            throw CapeError.invalidCursor(identifier)
+        }
         guard let width = number(Key.pointsWide), let height = number(Key.pointsHigh),
-              width > 0, height > 0,
+              width > 0, height > 0, width <= Self.maximumPoints, height <= Self.maximumPoints,
               let reps = dict[Key.representations] as? [Data] else {
             throw CapeError.invalidCursor(identifier)
         }

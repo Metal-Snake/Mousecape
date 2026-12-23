@@ -13,20 +13,24 @@
 #import "MCPrefs.h"
 #import "NSBitmapImageRep+ColorSpace.h"
 #import "longanim.h"
+#import "validate.h"
 
 // Rebuilds each vertically stacked sheet from the frames at `indices` (in that order,
-// repeats allowed), `count` frames in all.
+// repeats allowed), `count` frames in all. Nil if a sheet can't hold its frames, or would
+// grow past the image size limit (repeated frames can make a sheet many times larger).
 static NSArray *sheetsWithFrames(NSArray *sheets, NSUInteger frameCount, const NSUInteger *indices, NSUInteger count) {
+    if (frameCount == 0 || count == 0)
+        return nil;
     NSMutableArray *result = [NSMutableArray arrayWithCapacity:sheets.count];
     CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     for (id object in sheets) {
         CGImageRef sheet = (CGImageRef)object;
         size_t width = CGImageGetWidth(sheet);
         size_t frameHeight = CGImageGetHeight(sheet) / frameCount;
-        CGContextRef ctx = CGBitmapContextCreate(NULL, width, frameHeight * count, 8, 0, space,
-                                                 (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
-        if (!ctx || frameHeight == 0) {
-            if (ctx) CGContextRelease(ctx);
+        BOOL fits = width > 0 && frameHeight > 0 && count <= MCMaximumImagePixels / (width * frameHeight);
+        CGContextRef ctx = !fits ? NULL : CGBitmapContextCreate(NULL, width, frameHeight * count, 8, 0, space,
+                                                                (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+        if (!ctx) {
             result = nil;
             break;
         }
@@ -38,6 +42,10 @@ static NSArray *sheetsWithFrames(NSArray *sheets, NSUInteger frameCount, const N
         }
         CGImageRef image = CGBitmapContextCreateImage(ctx);
         CGContextRelease(ctx);
+        if (!image) {
+            result = nil;
+            break;
+        }
         [result addObject:(id)image];
         CGImageRelease(image);
     }
@@ -53,6 +61,15 @@ static NSUInteger gcdOf(NSUInteger a, NSUInteger b) {
 // seen and only multiply the frames. The same as FrameSelection.shortestFrame in CapeKit.
 static const double MCShortestFrame = 1.0 / 60;
 
+// The longest a frame counts, in seconds. Longer ones are taken as this long; without a
+// limit, a huge duration in a cape overflowed the frame counts below. The same as
+// FrameSelection.longestFrame in CapeKit.
+static const double MCLongestFrame = 3600;
+
+static double limitedDuration(NSNumber *duration) {
+    return MIN(duration.doubleValue, MCLongestFrame);
+}
+
 // For frames with their own durations: the frames to show (into `indices`, room for
 // `limit`) and one duration for all, so the animation keeps its timing. Repeats each frame
 // in units of the durations' common divisor when that fits in `limit` frames and the unit
@@ -65,8 +82,8 @@ NSUInteger MCFramesByTime(NSArray *durations, NSUInteger *indices, CGFloat *dura
     if (n == 0 || limit == 0) return 0;
     double total = 0;
     for (NSNumber *d in durations) {
-        if (![d isKindOfClass:[NSNumber class]] || d.doubleValue <= 0) return 0;
-        total += d.doubleValue;
+        if (![d isKindOfClass:[NSNumber class]] || !(d.doubleValue > 0)) return 0;
+        total += limitedDuration(d);
     }
     // Exactly, in the unit the durations came in: jiffies (Windows) or milliseconds.
     const double units[] = { 1.0 / 60, 0.001 };
@@ -74,16 +91,16 @@ NSUInteger MCFramesByTime(NSArray *durations, NSUInteger *indices, CGFloat *dura
         BOOL whole = YES;
         NSUInteger divisor = 0, expanded = 0;
         for (NSNumber *d in durations) {
-            double ticks = d.doubleValue / units[u];
+            double ticks = limitedDuration(d) / units[u];
             if (fabs(ticks - round(ticks)) >= 0.01 || round(ticks) < 1) { whole = NO; break; }
             divisor = gcdOf(divisor, (NSUInteger)round(ticks));
         }
         if (!whole) continue;
-        for (NSNumber *d in durations) expanded += (NSUInteger)round(d.doubleValue / units[u]) / divisor;
+        for (NSNumber *d in durations) expanded += (NSUInteger)round(limitedDuration(d) / units[u]) / divisor;
         if (expanded <= limit && divisor * units[u] >= MCShortestFrame - 1e-9) {
             NSUInteger k = 0;
             for (NSUInteger i = 0; i < n; i++) {
-                NSUInteger repeats = (NSUInteger)round([durations[i] doubleValue] / units[u]) / divisor;
+                NSUInteger repeats = (NSUInteger)round(limitedDuration(durations[i]) / units[u]) / divisor;
                 for (NSUInteger r = 0; r < repeats; r++) indices[k++] = i;
             }
             *duration = divisor * units[u];
@@ -99,7 +116,7 @@ NSUInteger MCFramesByTime(NSArray *durations, NSUInteger *indices, CGFloat *dura
         double moment = (k + 0.5) * slot, end = 0;
         NSUInteger frame = n - 1;
         for (NSUInteger i = 0; i < n; i++) {
-            end += [durations[i] doubleValue];
+            end += limitedDuration(durations[i]);
             if (moment < end) { frame = i; break; }
         }
         indices[k] = frame;
@@ -226,7 +243,12 @@ BOOL applyCapeForIdentifier(NSDictionary *cursor, NSString *identifier, BOOL res
         } else {
             rep = [[[NSBitmapImageRep alloc] initWithData:object] autorelease];
         }
-        rep = rep.retaggedSRGBSpace;
+        // Images that can't be tagged as sRGB (CMYK) stay as they are.
+        rep = rep.retaggedSRGBSpace ?: rep;
+        if (!rep.CGImage) {
+            MMLog(BOLD RED "An image of %s can't be read" RESET, identifier.UTF8String);
+            return NO;
+        }
 
         if (!mirror) {
             // special case if array has a type of CGImage already there is no need to convert it
@@ -248,7 +270,11 @@ BOOL applyCapeForIdentifier(NSDictionary *cursor, NSString *identifier, BOOL res
                                                                            colorSpaceName:NSCalibratedRGBColorSpace
                                                                               bytesPerRow:4 * rep.pixelsWide
                                                                              bitsPerPixel:32] autorelease];
-            NSGraphicsContext *ctx = [NSGraphicsContext graphicsContextWithBitmapImageRep:newRep];
+            NSGraphicsContext *ctx = newRep ? [NSGraphicsContext graphicsContextWithBitmapImageRep:newRep] : nil;
+            if (!ctx) {
+                MMLog(BOLD RED "An image of %s can't be mirrored" RESET, identifier.UTF8String);
+                return NO;
+            }
             [NSGraphicsContext saveGraphicsState];
             [NSGraphicsContext setCurrentContext:ctx];
             NSAffineTransform *transform = [NSAffineTransform transform];
@@ -268,13 +294,15 @@ BOOL applyCapeForIdentifier(NSDictionary *cursor, NSString *identifier, BOOL res
     }
     
     NSArray *sheets = images;
-    NSUInteger count = frameCount.unsignedIntegerValue;
+    // At least one frame, as in CapeKit: a missing or negative count means a still cursor.
+    NSUInteger count = (NSUInteger)MAX((NSInteger)1, frameCount.integerValue);
     CGFloat duration = frameDuration.doubleValue;
     NSArray *durations = cursor[MCCursorDictionaryFrameDurationsKey];
     // Mirrored, an animation runs the other way (a spinner turns back); played backwards
     // it looks right again. The cape can switch this off per cursor.
-    if (mirror && count > 1 && MCReversesWhenMirrored(cursor)) {
-        NSUInteger *backwards = malloc(count * sizeof(NSUInteger));
+    NSUInteger *backwards = mirror && count > 1 && MCReversesWhenMirrored(cursor)
+        ? calloc(count, sizeof(NSUInteger)) : NULL;     // calloc refuses a count that overflows
+    if (backwards) {
         for (NSUInteger k = 0; k < count; k++)
             backwards[k] = count - 1 - k;
         NSArray *reversed = sheetsWithFrames(images, count, backwards, count);
@@ -311,9 +339,8 @@ BOOL applyCapeForIdentifier(NSDictionary *cursor, NSString *identifier, BOOL res
 
 BOOL applyCape(NSDictionary *dictionary) {
     @autoreleasepool {
-        NSDictionary *cursors = dictionary[MCCursorDictionaryCursorsKey];
-        NSString *name = dictionary[MCCursorDictionaryCapeNameKey];
-        NSNumber *version = dictionary[MCCursorDictionaryCapeVersionKey];
+        NSDictionary *allCursors = dictionary[MCCursorDictionaryCursorsKey];
+        NSString *name = [dictionary[MCCursorDictionaryCapeNameKey] description];
 
         // The identifier is stored and later becomes a path (the agent reads
         // capes/<identifier>.cape at login), so it has to be a plain file name.
@@ -321,11 +348,34 @@ BOOL applyCape(NSDictionary *dictionary) {
             MMLog(BOLD RED "The cape's identifier can't be used as a file name" RESET);
             return NO;
         }
-        
+        if (![allCursors isKindOfClass:[NSDictionary class]]) {
+            MMLog(BOLD RED "The file holds no cursors" RESET);
+            return NO;
+        }
+
+        // Capes are untrusted: check every cursor before anything on screen changes. One that
+        // can't be used is skipped; one bad cursor should not leave the cape half applied.
+        // Which ones failed is kept for the app, which names them.
+        NSMutableArray *failedCursors = [NSMutableArray array];
+        NSMutableDictionary *cursors = [NSMutableDictionary dictionaryWithCapacity:allCursors.count];
+        for (NSString *key in allCursors) {
+            NSString *problem = MCCursorProblem(key, allCursors[key]);
+            if (problem) {
+                MMLog(BOLD RED "Skipping %s: %s" RESET, key.UTF8String, problem.UTF8String);
+                [failedCursors addObject:key];
+            } else {
+                cursors[key] = allCursors[key];
+            }
+        }
+        if (cursors.count == 0 && allCursors.count > 0) {
+            MMLog(BOLD RED "No cursor of %s can be used" RESET, name.UTF8String);
+            return NO;
+        }
+
         resetAllCursors();
         backupAllCursors();
         
-        MMLog("Applying cape: %s %.02f", name.UTF8String, version.floatValue);
+        MMLog("Applying cape: %s", name.UTF8String);
         
         // Remember cursors outside the standard set before registering them, so a reset
         // can take them away again even if this apply stops halfway.
@@ -344,7 +394,7 @@ BOOL applyCape(NSDictionary *dictionary) {
             NSMutableDictionary *settled = [NSMutableDictionary dictionaryWithCapacity:cursors.count];
             for (NSString *key in cursors) {
                 NSDictionary *cursor = cursors[key];
-                if ([cursor isKindOfClass:[NSDictionary class]] && !cursor[MCCursorDictionaryMirrorForLeftHandedKey]) {
+                if (!cursor[MCCursorDictionaryMirrorForLeftHandedKey]) {
                     NSMutableDictionary *unmirrored = [[cursor mutableCopy] autorelease];
                     unmirrored[MCCursorDictionaryMirrorForLeftHandedKey] = @NO;
                     cursor = unmirrored;
@@ -354,10 +404,7 @@ BOOL applyCape(NSDictionary *dictionary) {
             cursors = settled;
         }
 
-        // A cursor that fails is skipped; one bad cursor should not leave the cape half applied.
-        // Which ones failed is kept for the app, which names them.
-        NSUInteger failed = 0;
-        NSMutableArray *failedCursors = [NSMutableArray array];
+        // A cursor macOS refuses is skipped like the unusable ones above.
         for (NSString *key in cursors) {
             NSDictionary *cape = cursors[key];
             // A variant such as IBeamS (or core cursor 1) with an entry of its own takes its
@@ -379,7 +426,6 @@ BOOL applyCape(NSDictionary *dictionary) {
             BOOL success = applyCapeForIdentifier(cape, key, NO);
             if (!success) {
                 MMLog(BOLD RED "Failed to hook identifier %s, skipping it" RESET, key.UTF8String);
-                failed++;
                 [failedCursors addObject:key];
             }
         }
@@ -412,7 +458,8 @@ BOOL applyCape(NSDictionary *dictionary) {
             }
         }
 
-        if (failed == cursors.count && failed > 0) {
+        NSUInteger failed = failedCursors.count;
+        if (failed == allCursors.count && failed > 0) {
             MMLog(BOLD RED "Could not apply any cursor of %s" RESET, name.UTF8String);
             resetAllCursors();
             return NO;

@@ -466,6 +466,10 @@ public enum FrameSelection {
     /// window server, played far too slowly.
     public static let shortestFrame = 1.0 / 60
 
+    /// The longest a frame counts, in seconds. Longer ones are taken as this long: a huge
+    /// duration in a cape file overflowed the tick counts and crashed the app.
+    public static let longestFrame = 3600.0
+
     /// For frames with their own durations: the frames to show, one duration for all, so the
     /// animation keeps its timing. Repeats each frame in units of the durations' common
     /// divisor when that fits in `count` frames and the unit is at least `shortestFrame`
@@ -473,7 +477,8 @@ public enum FrameSelection {
     /// slot) and keeps the frame shown then, with as many slots as fit in `count` without
     /// one being shorter than `shortestFrame`. Frames may repeat; short ones may be left out.
     public static func byTime(durations: [Double], count: Int = CapeCursor.maximumFrameCount) -> (frames: [Int], duration: Double) {
-        guard !durations.isEmpty, count > 0 else { return ([], 1) }
+        guard !durations.isEmpty, count > 0, durations.allSatisfy({ $0 > 0 }) else { return ([], 1) }
+        let durations = durations.map { min($0, longestFrame) }
         let total = durations.reduce(0, +)
         // Exactly, in the unit the durations came in: jiffies (Windows) or milliseconds.
         for unit in [1.0 / 60, 0.001] {
@@ -481,8 +486,9 @@ public enum FrameSelection {
             guard ticks.allSatisfy({ abs($0 - $0.rounded()) < 0.01 && $0.rounded() >= 1 }) else { continue }
             let whole = ticks.map { Int($0.rounded()) }
             let divisor = whole.reduce(0) { gcd($0, $1) }
-            let expanded = whole.enumerated().flatMap { index, n in Array(repeating: index, count: n / divisor) }
-            if expanded.count <= count && Double(divisor) * unit >= shortestFrame - 1e-9 {
+            // Counted before expanding: a tiny divisor would ask for millions of frames.
+            if whole.reduce(0, { $0 + $1 / divisor }) <= count && Double(divisor) * unit >= shortestFrame - 1e-9 {
+                let expanded = whole.enumerated().flatMap { index, n in Array(repeating: index, count: n / divisor) }
                 return (expanded, Double(divisor) * unit)
             }
             break

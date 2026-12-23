@@ -100,6 +100,18 @@ void CGImageWriteToFile(CGImageRef image, CFStringRef path) {
 // CursorSheet.maximumPixels in CapeKit (a 10x sheet of a 64-point cursor, 120 frames).
 const NSUInteger MCMaximumImagePixels = 640 * 640 * 120;
 
+CGSize MCImagePixelSize(id data) {
+    if (![data isKindOfClass:[NSData class]])
+        return CGSizeZero;
+    CGImageSourceRef source = CGImageSourceCreateWithData((CFDataRef)data, NULL);
+    if (!source)
+        return CGSizeZero;
+    NSDictionary *properties = [(NSDictionary *)CGImageSourceCopyPropertiesAtIndex(source, 0, NULL) autorelease];
+    CFRelease(source);
+    return CGSizeMake([properties[(NSString *)kCGImagePropertyPixelWidth] doubleValue],
+                      [properties[(NSString *)kCGImagePropertyPixelHeight] doubleValue]);
+}
+
 // PNG data for an image as a cape stores it. Capes hold PNG or TIFF (captured cursors are
 // TIFF); PNG is returned as it is, anything else converted. Nil if the data isn't an image
 // or is larger than MCMaximumImagePixels, checked from its header before decoding.
@@ -110,14 +122,8 @@ NSData *MCPNGDataFromImageData(id data) {
     if ([data length] >= sizeof(signature) && memcmp([data bytes], signature, sizeof(signature)) == 0)
         return data;
 
-    CGImageSourceRef source = CGImageSourceCreateWithData((CFDataRef)data, NULL);
-    if (!source)
-        return nil;
-    NSDictionary *properties = [(NSDictionary *)CGImageSourceCopyPropertiesAtIndex(source, 0, NULL) autorelease];
-    CFRelease(source);
-    NSUInteger width = [properties[(NSString *)kCGImagePropertyPixelWidth] unsignedIntegerValue];
-    NSUInteger height = [properties[(NSString *)kCGImagePropertyPixelHeight] unsignedIntegerValue];
-    if (width == 0 || height == 0 || width > MCMaximumImagePixels / height)
+    CGSize size = MCImagePixelSize(data);
+    if (size.width < 1 || size.height < 1 || size.width * size.height > MCMaximumImagePixels)
         return nil;
 
     NSBitmapImageRep *rep = [NSBitmapImageRep imageRepWithData:data];
