@@ -86,6 +86,11 @@ Key facts:
   all, so a variant like `ArrowS` lasts until logout (NOTES.md has the details). On macOS 27,
   `ArrowS`/`IBeamS` shadow `Arrow`/`IBeam`.
 
+- **Website.** `docs/` is the GitHub Pages site (`index.html`, `site/`), plain HTML, CSS
+  and JavaScript without a build step; it shares `docs/screenshots` with the README. It
+  loads nothing from other sites and says so. Keep its facts (macOS versions, formats,
+  limits, install steps) in step with the README.
+
 ## Logic that exists twice
 
 Some rules live in both the Objective-C engine and CapeKit. `Tests/MousecapeTests/EngineAgreementTests.swift`

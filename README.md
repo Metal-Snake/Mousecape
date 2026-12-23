@@ -9,6 +9,8 @@ This is a modernized fork of
 cursor engine is kept and fixed where it broke on current macOS, the app around it is
 rewritten in SwiftUI.
 
+Website: <https://metal-snake.github.io/Mousecape/>
+
 - macOS 14 Sonoma or later, Apple silicon only; tested on macOS 15.6 and 27.0.1
   ([TESTING.md](TESTING.md))
 - Builds with the Xcode Command Line Tools alone (no Xcode project)

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mousecape: change the cursors on your Mac</title>
+<meta name="description" content="Mousecape is a free cursor manager for macOS. Use cursor themes made for Mac, Windows or Linux, make your own, and go back to the originals at any time.">
+<link rel="canonical" href="https://metal-snake.github.io/Mousecape/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mousecape">
+<meta property="og:description" content="Change the cursors on your Mac. Free, for macOS 14 or later on Apple silicon.">
+<meta property="og:url" content="https://metal-snake.github.io/Mousecape/">
+<meta property="og:image" content="https://metal-snake.github.io/Mousecape/site/mascot.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1559c7">
+<link rel="icon" type="image/png" href="site/favicon.png">
+<link rel="preload" href="site/Gabarito.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <nav class="wrap bar" aria-label="Main">
+    <a class="name" href="#main">Mousecape</a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="https://github.com/Metal-Snake/Mousecape">GitHub</a></li>
+    </ul>
+  </nav>
+  <div class="wrap hero-body" id="main">
+    <div class="hero-text">
+      <h1>Give your pointer a cape</h1>
+      <p>Mousecape swaps the macOS cursors for ones you like: themes made for Mac, Windows or Linux, or your own. The originals come back with one click.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/Metal-Snake/Mousecape/releases/latest">Download Mousecape</a>
+        <a class="button quiet" href="#try" id="quick-try">Try a cape on this page</a>
+      </div>
+      <p class="needs">Free for personal use. Needs macOS 14 or later and Apple silicon.</p>
+    </div>
+    <img class="mascot" src="site/mascot.png" width="1000" height="1000" alt="Mousecape's mascot: a white mouse in a blue suit and a red cape, flying fist first">
+  </div>
+  <svg class="hem" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 62C210 4 390 8 620 58S1090 120 1440 24V171H0Z"/>
+    <path class="below" d="M0 116C80 158 120 172 250 132S490 84 640 128 860 178 1050 150 1290 174 1440 100V171H0Z"/>
+  </svg>
+</header>
+
+<main>
+  <section class="try" id="try" aria-labelledby="try-title">
+    <div class="wrap try-grid">
+      <div>
+        <h2 id="try-title">Try one on</h2>
+        <p class="for-pointer">Pick a cape and your pointer changes on this page. Mousecape does the same for your whole Mac.</p>
+        <p class="for-touch">Pick a cape to see it here. On a Mac, your pointer would change right on this page.</p>
+        <form id="demo">
+          <fieldset class="capes">
+            <legend>Cape</legend>
+            <label><input type="radio" name="cape" value="none" checked><span>Your own</span></label>
+            <label><input type="radio" name="cape" value="caped"><span>Caped</span></label>
+            <label><input type="radio" name="cape" value="boots"><span>Boots</span></label>
+            <label><input type="radio" name="cape" value="svanslos"><span>Svanslös</span></label>
+          </fieldset>
+          <label class="size" for="size">Size <output id="size-value" for="size">1.5x</output></label>
+          <input type="range" id="size" min="1" max="4" step="0.25" value="1.5">
+          <label class="switch"><input type="checkbox" id="left"> Left-handed</label>
+        </form>
+        <p class="credit">Svanslös by <a href="http://maxrudberg.com/">Max Rudberg</a> comes with the source as an example. Caped and Boots were drawn for this page.</p>
+      </div>
+      <div class="stage" id="stage">
+        <img id="preview" alt="" hidden>
+        <p id="stage-note" aria-live="polite">Pick a cape first</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="features wrap" id="features" aria-labelledby="gallery-title">
+    <div class="intro">
+      <h2 id="gallery-title">About 1,300 themes, one window</h2>
+      <p>Browse opendesktop.org and the MaCursor Gallery inside the app. Preview every cursor, animated, before anything is added to your library. When an author uploads a new version, Mousecape shows you what it changes, cursor by cursor.</p>
+    </div>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery-overview-dark.png">
+      <img src="screenshots/gallery-overview-light.png" width="2224" height="1504" loading="lazy" alt="The online gallery in Mousecape: a search for Bibata shows a grid of cursor themes with authors, downloads and licences">
+    </picture>
+
+    <div class="formats">
+      <div>
+        <h2>Bring the cursors you have</h2>
+        <p>Double-click a theme or drop it on the window, zipped or not. Mousecape sizes it to match macOS.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Made for</th><th scope="col">Mousecape reads</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Mousecape</th><td>.cape files, also from the original app</td></tr>
+          <tr><th scope="row">Windows</th><td>.cur and .ani files, theme folders with install.inf</td></tr>
+          <tr><th scope="row">Linux</th><td>Xcursor themes, as used by GNOME and KDE</td></tr>
+          <tr><th scope="row">MaCursor</th><td>.cursor themes</td></tr>
+          <tr><th scope="row">MightyMouse</th><td>.MightyMouse files</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pair">
+      <div>
+        <h2>Draw your own</h2>
+        <p>Drop in a PNG for each size, click where the pointer should land, and you have a cursor. Animations can run up to 256 frames. For left-handed use, Mousecape mirrors a cursor or takes separate artwork.</p>
+      </div>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="screenshots/editor-dark.png">
+        <img src="screenshots/editor-light.png" width="1751" height="1185" loading="lazy" alt="The editor: a list of cursors on the left, the Wait cursor with its size, hot spot, frames and images on the right">
+      </picture>
+    </div>
+
+    <div class="pair flipped">
+      <div>
+        <h2>Change your mind</h2>
+        <p>Every cape keeps its original and its last 20 saved versions. Compare them side by side and restore any of them. Reset brings back the cursors you had before.</p>
+      </div>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="screenshots/history-dark.png">
+        <img src="screenshots/history-light.png" width="1751" height="1185" loading="lazy" alt="The history of a cape: its original and current version, and the Wait cursor that changed between them">
+      </picture>
+    </div>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-title">
+    <div class="wrap install-grid">
+      <div>
+        <h2 id="install-title">Install</h2>
+        <p>Homebrew is the easy way. It also installs the <code>mousecloak</code> command and updates the app when you ask it to.</p>
+        <div class="command">
+          <pre id="brew"><code>brew tap metal-snake/tap
+brew trust metal-snake/tap
+brew install --cask mousecape</code></pre>
+          <button type="button" id="copy">Copy</button>
+        </div>
+        <p class="small">Homebrew 6 and older don't know <code>brew trust</code>; leave that line out there.</p>
+      </div>
+      <div>
+        <h3>Without Homebrew</h3>
+        <ol>
+          <li>Download the zip from the <a href="https://github.com/Metal-Snake/Mousecape/releases/latest">latest release</a> and unzip it.</li>
+          <li>Move Mousecape.app to Applications.</li>
+          <li>Run this once in Terminal:
+            <pre><code>xattr -cr /Applications/Mousecape.app</code></pre></li>
+        </ol>
+        <p class="small">Mousecape is not notarized by Apple, so macOS blocks it until you do the last step.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="questions wrap" aria-labelledby="questions-title">
+    <h2 id="questions-title">Good to know</h2>
+    <dl>
+      <div><dt>Do the cursors survive a restart?</dt>
+        <dd>Yes, if you turn on “Apply cape at login” in Settings. macOS forgets custom cursors when you log out, so a small background helper applies your cape again.</dd></div>
+      <div><dt>Does it change system files?</dt>
+        <dd>No. It registers cursors the way macOS registers its own. It uses private macOS functions for that, so a future macOS version could break it.</dd></div>
+      <div><dt>Does it go online?</dt>
+        <dd>Only while the theme gallery is open. It sends nothing about you.</dd></div>
+      <div><dt>Is it the original Mousecape?</dt>
+        <dd>It's a fork. <a href="https://github.com/alexzielenski/Mousecape">Alex Zielenski</a> wrote Mousecape and its cursor engine, which lives on here. The app around it is new. Your old capes still work.</dd></div>
+      <div><dt>What does it cost?</dt>
+        <dd>Nothing. The source is on GitHub; the <a href="https://github.com/Metal-Snake/Mousecape/blob/master/LICENSE">license</a> allows personal, non-commercial use only.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="https://github.com/Metal-Snake/Mousecape">Source code</a></li>
+      <li><a href="https://github.com/Metal-Snake/Mousecape/blob/master/CHANGELOG.md">Changes</a></li>
+      <li><a href="https://github.com/Metal-Snake/Mousecape/blob/master/EXAMPLES.md">Where to find capes</a></li>
+      <li><a href="https://github.com/Metal-Snake/Mousecape/issues">Report a problem</a></li>
+    </ul>
+    <p>The screenshots show Bibata themes by <a href="https://github.com/ful1e5/Bibata_Cursor">ful1e5</a> and others from opendesktop.org (GPL-3.0). Headlines are set in <a href="site/Gabarito-OFL.txt">Gabarito</a>. This page loads nothing from other sites and sets no cookies.</p>
+  </div>
+</footer>
+<script src="site/site.js"></script>
+</body>
+</html>
