@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.2] - 2026-12-23
+
+Security and reliability fixes in the cursor engine.
+
 ### Security
 
 - A cape can no longer replace Mousecape's backups of the system cursors by naming its
@@ -403,7 +407,8 @@ difference from the original in detail.
   folder are refused, image sizes and animation lengths are checked before decoding, and
   links in themes that point outside the theme are ignored.
 
-[unreleased]: https://github.com/Metal-Snake/Mousecape/compare/v3.9.1...HEAD
+[unreleased]: https://github.com/Metal-Snake/Mousecape/compare/v3.9.2...HEAD
+[3.9.2]: https://github.com/Metal-Snake/Mousecape/compare/v3.9.1...v3.9.2
 [3.9.1]: https://github.com/Metal-Snake/Mousecape/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/Metal-Snake/Mousecape/compare/v3.7.0...v3.8.0
