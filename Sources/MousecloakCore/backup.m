@@ -57,9 +57,11 @@ void backupAllCursors() {
         // Nothing applied in this session yet (or a reset removed the backups), so the
         // cursors are the system's. A list of variants left from an earlier session is stale.
         MCSetDefault(NULL, MCPreferencesAppliedExtraCursorsKey);
-        for (NSUInteger i = 0; defaultCursors[i] != nil; i++) {
-            backupCursorForIdentifier(defaultCursors[i]);
-        }
+        // The arrow, first in the list, comes last: its backup says that all are there.
+        NSUInteger count = 0;
+        while (defaultCursors[count] != nil) count++;
+        while (count > 0)
+            backupCursorForIdentifier(defaultCursors[--count]);
     }
 
     // Variants are backed up only when they are registered, which on macOS 15 means a cape

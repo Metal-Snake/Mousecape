@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a cape without any usable cursor leaves the cursors on screen alone.
 - The size limit for images also holds when applying a cape, not only when showing it.
 
+### Fixed
+
+- A reset takes away cursors a cape registered under names of its own, instead of
+  reporting that they could not be reset.
+- When a reset can't bring back the arrow, the backups of the other cursors are kept.
+  They were removed, so later resets couldn't bring those cursors back until logout.
+
 ## [3.9.1] - 2026-12-20
 
 Completes the MaCursor Gallery of 3.9.0.

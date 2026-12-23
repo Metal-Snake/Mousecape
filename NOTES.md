@@ -80,6 +80,8 @@ This shapes how reset works. The engine registers its backups as
 and backs up only when no backup exists yet. A reset removes each backup it restored, with
 the global flag, so the next apply backs up what is on screen after the reset. A backup
 that could not be restored stays, so a cape's cursor is never backed up as the system's.
+The arrow's backup stands for all: it is made last and removed first, and while it stays,
+so do the others. A name a cape made up is simply unregistered.
 
 The engine can't tell whether the cursors on screen are macOS's own when it backs them
 up: if another tool (the original Mousecape, Cursie, …) changed them before, reset brings

@@ -49,12 +49,7 @@ static BOOL registrationMatches(NSString *ident, NSDictionary *reference) {
 // Puts a cursor back from its backup. Returns YES only when the backup was there and the
 // cursor now matches it.
 //
-// A restored backup is then removed, with the global flag: only that removes a registration
-// another process made, and the backup was usually registered by an earlier mousecloak or
-// app process (NOTES.md, "Registrations last for the session"). The next apply then backs up
-// what this reset put on screen, instead of the first backup of the session counting for
-// good. A backup that could not be restored stays, so the next backup can't take the cape's
-// cursor still on screen for the system's.
+// The backup stays; the caller removes it with unregisterCursor once it isn't needed.
 BOOL restoreCursorForIdentifier(NSString *ident) {
     bool registered = false;
     MCIsCursorRegistered(CGSMainConnectionID(), (char *)ident.UTF8String, &registered);
@@ -72,9 +67,17 @@ BOOL restoreCursorForIdentifier(NSString *ident) {
         }
     }
 
-    if (restored)
-        CGSRemoveRegisteredCursor(CGSMainConnectionID(), (char *)ident.UTF8String, true);
     return restored;
+}
+
+// Removes a registration, with the global flag: only that removes one another process made,
+// and it was usually an earlier mousecloak or app process (NOTES.md, "Registrations last for
+// the session"). Returns whether the name is free now; the call reports success either way.
+static BOOL unregisterCursor(NSString *ident) {
+    CGSRemoveRegisteredCursor(CGSMainConnectionID(), (char *)ident.UTF8String, true);
+    bool registered = false;
+    MCIsCursorRegistered(CGSMainConnectionID(), (char *)ident.UTF8String, &registered);
+    return !registered;
 }
 
 // Restores an extra cursor from its backup, or, without one, gives it the standard cursor
@@ -84,12 +87,19 @@ static BOOL removeExtraCursor(NSString *ident) {
     MCIsCursorRegistered(CGSMainConnectionID(), (char *)backupStringForIdentifier(ident).UTF8String, &hasBackup);
     if (hasBackup && restoreCursorForIdentifier(backupStringForIdentifier(ident))) {
         MMLog("Restored %s from its backup", ident.UTF8String);
+        unregisterCursor(backupStringForIdentifier(ident));
         return YES;
     }
     bool registered = false;
     MCIsCursorRegistered(CGSMainConnectionID(), (char *)ident.UTF8String, &registered);
     if (!registered)
         return YES;
+
+    // A name the cape made up: take it away again.
+    if (![ident hasPrefix:@"com.apple."] && unregisterCursor(ident)) {
+        MMLog("Removed %s", ident.UTF8String);
+        return YES;
+    }
 
     // Names under com.apple.coregraphics. can't be unregistered at all, not even by the
     // process that registered them, with either flag (NOTES.md). A variant like ArrowS
@@ -137,21 +147,44 @@ BOOL resetAllCursors() {
         if (!removeExtraCursor(extra))
             [failed addObject:extra];
     }
-    MCSetDefault(NULL, MCPreferencesAppliedExtraCursorsKey);
+    // A variant that still shows the cape stays on the list, so the next backup doesn't take
+    // it for the system's. Any other name is given up on: trying again wouldn't help.
+    NSMutableArray *failedVariants = [NSMutableArray array];
+    for (NSUInteger i = 0; extraCursors[i] != nil; i++) {
+        if ([failed containsObject:extraCursors[i]])
+            [failedVariants addObject:extraCursors[i]];
+    }
+    MCSetDefault(failedVariants.count ? failedVariants : nil, MCPreferencesAppliedExtraCursorsKey);
 
     // Then the standard cursors, from their backups
     NSUInteger i = 0;
     NSString *key = nil;
-    BOOL waitRestored = YES;
+    BOOL waitRestored = YES, arrowRestored = NO;
+    NSMutableArray *usedBackups = [NSMutableArray array];
     while ((key = defaultCursors[i]) != nil) {
         bool hasBackup = false;
         MCIsCursorRegistered(CGSMainConnectionID(), (char *)backupStringForIdentifier(key).UTF8String, &hasBackup);
         BOOL restored = restoreCursorForIdentifier(backupStringForIdentifier(key));
+        if (restored)
+            [usedBackups addObject:backupStringForIdentifier(key)];
+        if ([key isEqualToString:@"com.apple.coregraphics.Arrow"])
+            arrowRestored = restored;
         if ([key isEqualToString:@"com.apple.coregraphics.Wait"])
             waitRestored = restored;
         else if (hasBackup && !restored)
             [failed addObject:key];
         i++;
+    }
+
+    // The next apply should back up what this reset put on screen, instead of the first
+    // backup of the session counting for good, so restored backups go. A backup that could
+    // not be restored stays, so the next backup can't take the cape's cursor for the
+    // system's. The arrow's backup stands for all of them (backupAllCursors): while it stays,
+    // the others have to as well, or they would never be backed up again. For the same
+    // reason it is the first to go (it is the first in defaultCursors).
+    if (arrowRestored) {
+        for (NSString *backup in usedBackups)
+            unregisterCursor(backup);
     }
 
     // Backup auxiliary cursors
